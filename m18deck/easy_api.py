@@ -186,7 +186,7 @@ def router(engine: Engine) -> APIRouter:
         """{"name": ..., "key": {...}}. The same name again replaces it."""
         name = str(body.get("name") or "").strip()[:40]
         if not name or not isinstance(body.get("key"), dict):
-            raise HTTPException(400, "Give the key a name.")
+            raise HTTPException(400, "Give the button a name.")
         try:
             return mykeys.add(name, body["key"])
         except ValueError as e:

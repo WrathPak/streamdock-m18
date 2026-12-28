@@ -172,7 +172,7 @@ def game_screen(name: str, tile: dict | None = None) -> dict:
         "r0c3": {"icon": "fluent:record", "icon_color": "red", "label": "Clip", "action": {"type": "hotkey", "keys": "win+alt+g"}},
         "r0c4": CLOCK,
         "r2c0": vol("down"), "r2c1": media("play_pause"), "r2c2": vol("up"), "r2c3": media("next"),
-        "r2c4": apps.key_for(d) if d else output_key()}, description="Middle row is free for your game's keys.")
+        "r2c4": apps.key_for(d) if d else output_key()}, description="The middle row is free for your own buttons.")
 
 
 # ---------------- presets & installing ----------------

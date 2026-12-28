@@ -236,15 +236,15 @@ dialog h3{font-size:15px;font-weight:600;margin:20px 0 10px}
   </div>
   <div id="auto"></div>
   <div id="ctl">
-    <label title="Brightness of the keys"><span class="i">&#xE706;</span>Screens<input type="range" id="bright" min="5" max="100" aria-label="Screen brightness"></label>
+    <label title="Brightness of the buttons"><span class="i">&#xE706;</span>Screens<input type="range" id="bright" min="5" max="100" aria-label="Screen brightness"></label>
     <span class="grp"><label title="Brightness of the light strip"><span class="i">&#xE781;</span>Light strip<input type="range" id="ledbright" min="0" max="100" aria-label="Light strip brightness"></label>
     <button id="ledcolor" title="Light strip color"><u></u>Color</button></span>
   </div>
   <div id="deck"><div id="body"><div id="mark" aria-hidden="true">M18</div><div id="grid"></div><div id="aux"></div></div><div id="goes"></div><p id="goesnote" class="dim small"></p></div>
   <div class="tools" id="pickrow" hidden>
-    <label class="row"><input type="checkbox" id="pick"> Pressing a key on the deck selects it here</label>
+    <label class="row"><input type="checkbox" id="pick"> Pressing a button on the deck selects it here</label>
   </div>
-  <div class="tools"><span>Color all keys</span><div class="sw" id="recolor"></div>
+  <div class="tools"><span>Color all buttons</span><div class="sw" id="recolor"></div>
   </div>
 </main>
 <aside id="side"></aside>
@@ -388,7 +388,7 @@ function nav() {
   const placed = new Set(), home = scenes.find(s => s.id === info.home), queue = [...main, ...linked];
   parents = new Map();
   for (let p; (p = queue.shift());) for (const s of loose) if (!placed.has(s.id) && s.id !== info.home) {
-    const how = p.opens.includes(s.id) ? "Opens from a key" : p.next === s.id ? "Opens with the right button" : p === home && extra.includes(s.id) ? "Press the middle button on the home screen to get here" : "";
+    const how = p.opens.includes(s.id) ? "Opens from a button" : p.next === s.id ? "Opens with the right round button" : p === home && extra.includes(s.id) ? "Press the middle round button on the home screen to get here" : "";
     if (how) { placed.add(s.id); parents.set(s.id, {id: p.id, how}); queue.push(s); }
   }
   let top = sid; while (parents.has(top)) top = parents.get(top).id;
@@ -397,7 +397,7 @@ function nav() {
   const strip = $("#strip"), x = strip.scrollLeft;
   strip.replaceChildren(...group("Previous / Next order", main.length > 1 && "Drag to reorder", main.map((s, i) => card(s, i))),
     ...group("Games and apps", h("label", {class: "sw1", title: "Turn off to stop the deck changing screens by itself"}, h("input", {type: "checkbox", checked: state.auto_switch, onchange: guard(async e => { const v = e.target.checked; await api("/auto/" + v, undefined, "POST"); state.auto_switch = v; nav(); deckLayout(); })}), linked.length > 1 ? "Show while I use them" : "Show while I use it"), linked.map(s => card(s))),
-    ...group("Not in use", null, strays.map(s => card(s, null, s.id === info.home ? "Home button" : "No key opens it"))));
+    ...group("Not in use", null, strays.map(s => card(s, null, s.id === info.home ? "Home button" : "No button opens it"))));
   strip.scrollLeft = x;
   const on = strip.querySelector(".scr.on"); if (on && nav.at !== sid) { nav.at = sid; on.scrollIntoView({block: "nearest", inline: "nearest"}); }
 }
@@ -421,12 +421,12 @@ function deckLayout() {
   const names = [...new Set([...(scene.games || []).map(nameOfGame), ...(scene.apps || []).map(nameOfApp)])], isHome = sid === info.home;
   const from = !names.length && parents.get(sid), extra = !isHome && (settings.home_scenes || []).includes(sid);
   $("#auto").replaceChildren(...[
-    isHome && h("span", null, "Home screen. The deck's middle button comes here from any screen."),
-    extra && !from && h("span", null, "Press the middle button again on the home screen to get here."),
+    isHome && h("span", null, "Home screen. The deck's middle round button comes here from any screen."),
+    extra && !from && h("span", null, "Press the middle round button again on the home screen to get here."),
     from && h("button", {class: "link", onclick: () => open(from.id)}, ic("E72B"), " Back to " + scenes.find(s => s.id === from.id)?.name),
     from && h("span", null, from.how + "."),
     names.length ? h("span", null, (state.auto_switch ? "Opens by itself when you use " : "Linked to ") + (names.length > 3 ? names.slice(0, 2).join(", ") + ` and ${names.length - 2} more` : names.join(" or ")) + (state.auto_switch ? ", and closes when you switch to something else." : ".")) : null,
-    Object.values(scene.keys).filter(k => k.action?.type === "url" && /rungameid|epicgames/.test(k.action.url)).length > 2 && h("span", null, "These games stay as you set them. To add a newly installed game, click an empty key and choose Games."),
+    Object.values(scene.keys).filter(k => k.action?.type === "url" && /rungameid|epicgames/.test(k.action.url)).length > 2 && h("span", null, "These games stay as you set them. To add a newly installed game, click an empty button and choose Games."),
     names.length && !state.auto_switch && h("button", {class: "link", onclick: settingsDialog}, "Screen switching is off. Turn it on"),
     names.length ? h("button", {class: "link", onclick: autoDialog}, "Change")
       : !isHome && !from && h("button", {class: "link", onclick: autoDialog}, "Link to a game or app"),
@@ -441,7 +441,7 @@ function deckLayout() {
   for (const b of grid.querySelectorAll(".key")) {
     const p = b.dataset.p, k = scene.keys[p];
     b.classList.toggle("on", p === sel); b.classList.toggle("empty", !k);
-    b.setAttribute("aria-label", k ? (k.label || describe(k.action) || human(k.widget?.type || "key")).replace("\n", " ") : "Empty key");
+    b.setAttribute("aria-label", k ? (k.label || describe(k.action) || human(k.widget?.type || "key")).replace("\n", " ") : "Empty button");
     b.parentElement.querySelector(".into")?.remove();
     b.title = k?.widget ? "Changes by itself. " + liveText(k) : "";
     const to = [[target(k?.action), ""], [target(k?.hold_action), "Press and hold: "]].find(x => x[0]);
@@ -527,17 +527,17 @@ const tryIt = guard(async p => {
   if (sendsKeys(a)) return;
   await api("/run", a); setTimeout(poll, 300);
 });
-function clearKey() { if (key()) { const n = sel; change(s => { delete s.keys[n]; view = "library"; }); toast("Key deleted", "Undo", undo); } }
+function clearKey() { if (key()) { const n = sel; change(s => { delete s.keys[n]; view = "library"; }); toast("Button deleted", "Undo", undo); } }
 function keyMenu(x, y) {
   const k = key(), m = (label, fn, off) => h("button", {role: "menuitem", disabled: off, onclick: () => { hideMenu(); fn(); }}, label);
-  menu(x, y, m("Try it", () => tryIt(sel), !canTry(k?.action)), m("Copy", copyKey, !k), m("Paste", pasteKey, !clip), m("Save to My keys", saveMine, !k), m("Delete key", clearKey, !k));
+  menu(x, y, m("Try it", () => tryIt(sel), !canTry(k?.action)), m("Copy", copyKey, !k), m("Paste", pasteKey, !clip), m("Save to My buttons", saveMine, !k), m("Delete button", clearKey, !k));
 }
 function menu(x, y, ...items) {
   const m = $("#menu"); m.className = ""; m.replaceChildren(...items.filter(Boolean)); m.style.display = "block";
   m.style.left = Math.min(x, innerWidth - m.offsetWidth - 8) + "px"; m.style.top = Math.min(y, innerHeight - m.offsetHeight - 8) + "px";
 }
 const hideMenu = () => $("#menu").style.display = "none";
-const copyKey = () => { if (key()) { clip = clone(key()); toast("Copied. Click another key and press Ctrl+V."); } };
+const copyKey = () => { if (key()) { clip = clone(key()); toast("Copied. Click another button and press Ctrl+V."); } };
 const pasteKey = () => { if (clip && sel) change(s => { s.keys[sel] = clone(clip); view = "key"; }); };
 
 // ---------- words for actions ----------
@@ -588,16 +588,16 @@ const OWN = [
 let form = null;
 function libraryPanel() {
   if (form) return formPanel();
-  const target = slot === "hold_action" ? "Choose what press and hold does" : sel ? "Choose what this key does" : "Add a key";
+  const target = slot === "hold_action" ? "Choose what press and hold does" : sel ? "Choose what this button does" : "Add a button";
   const box = h("div", {class: "scroll", id: "results"});
-  const chips = [["all", "All"], (mine.length || cat === "mine") && ["mine", "My keys"], info.ha && ["ha", "Home Assistant"], ["apps", "Apps"], ["games", "Games"], ...lib.sections.filter(s => s.id !== "live" || slot !== "hold_action").map(s => [s.id, s.title])].filter(Boolean);
+  const chips = [["all", "All"], (mine.length || cat === "mine") && ["mine", "My buttons"], info.ha && ["ha", "Home Assistant"], ["apps", "Apps"], ["games", "Games"], ...lib.sections.filter(s => s.id !== "live" || slot !== "hold_action").map(s => [s.id, s.title])].filter(Boolean);
   const chipRow = h("div", {class: "chips"}, chips.map(([id, t]) => h("button", {class: cat === id ? "on" : "", onclick: () => { cat = id; panel(); }}, t)));
   const input = h("input", {id: "q", placeholder: "Search, or type a website", value: query, "aria-label": "Search", oninput: e => { query = e.target.value; results(box); },
     onkeydown: e => { if (e.key === "Enter") box.querySelector(".item")?.click(); }});
   results(box);
   return [h("div", {class: "pad"},
     h("div", {class: "row"}, h("h2", {style: "flex:1"}, target), key() && h("button", {class: "quiet", onclick: () => { view = "key"; slot = "action"; panel(); }}, "Cancel")),
-    !sel && h("p", {class: "dim small", style: "margin-top:4px"}, "Click a key to change it, or drag something from here onto a key."),
+    !sel && h("p", {class: "dim small", style: "margin-top:4px"}, "Click a button to change it, or drag something from here onto a button."),
     h("div", {class: "search", style: "margin-top:12px"}, ic("E721"), input), chipRow), box];
 }
 function results(box) {
@@ -609,11 +609,11 @@ function results(box) {
     ondragstart: e => e.dataTransfer.setData("m18/item", JSON.stringify(i))}, i.key ? pic(i.key) : h("span", {class: "pic"}, ic(i.icon)), h("span", {class: "nm"}, i.name, i.note && h("small", null, i.note)));
   const out = [], sec = (t, l, max, go, draw = row) => { l = match(l); if (l.length) out.push(h("h3", null, t), h("div", {class: "list"}, l.slice(0, max || 999).map(draw)),
     max && l.length > max && h("button", {class: "link small", style: "padding:6px 8px", onclick: () => { cat = go; panel(); }}, `Show all ${l.length}`)); };
-  const mineRow = i => h("div", {class: "line"}, row(i), cat === "mine" && i.id && h("button", {class: "quiet del", title: "Remove from My keys", "aria-label": `Remove ${i.name} from My keys`, onclick: () => dropMine(i)}, ic("E74D")));
+  const mineRow = i => h("div", {class: "line"}, row(i), cat === "mine" && i.id && h("button", {class: "quiet del", title: "Remove from My buttons", "aria-label": `Remove ${i.name} from My buttons`, onclick: () => dropMine(i)}, ic("E74D")));
   if (/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q)) out.push(h("h3", null, "Website"), h("div", {class: "list"}, row({name: "Open " + q, icon: "E774", run: () => addSite(q)})));
   if (cat === "all" && match(OWN).length) out.push(h("h3", null, "Make your own"), h("div", {class: "list own"}, match(OWN).map(row)));
-  if (cat === "all" || cat === "mine") sec("My keys", [...mine, ...lib.addons], cat === "all" && !q ? 5 : 0, "mine", mineRow);
-  if (cat === "mine" && !out.length && !q) out.push(h("p", {class: "dim", style: "padding:16px 0"}, "Nothing here yet. Click a key on your deck, then Save to My keys."));
+  if (cat === "all" || cat === "mine") sec("My buttons", [...mine, ...lib.addons], cat === "all" && !q ? 5 : 0, "mine", mineRow);
+  if (cat === "mine" && !out.length && !q) out.push(h("p", {class: "dim", style: "padding:16px 0"}, "Nothing here yet. Click a button on your deck, then Save to My buttons."));
   const wait = () => out.push(h("p", {class: "dim small", style: "padding:14px 0"}, "Loading apps and games…"));
   if (cat === "games" || cat === "all") pc ? sec("Games", pc.games, cat === "all" && !q ? 4 : 0, "games") : wait();
   if (cat === "apps" || (cat === "all" && pc)) pc ? sec("Apps", cat === "all" ? [...pc.apps].sort((a, b) => b.open - a.open) : pc.apps, cat === "all" && !q ? 6 : 0, "apps") : wait();
@@ -628,7 +628,7 @@ function results(box) {
 }
 /** Put a library item on the selected key (or the first empty one). */
 async function assign(item) {
-  if (!sel) { sel = POS.find(p => !scene.keys[p]); if (!sel) return toast("This screen is full. Click a key to replace it."); }
+  if (!sel) { sel = POS.find(p => !scene.keys[p]); if (!sel) return toast("This screen is full. Click a button to replace it."); }
   form = null; view = "key";
   const s0 = slot; slot = "action";
   if (s0 === "hold_action") return setKey({hold_action: clone(item.key.action)});
@@ -667,7 +667,7 @@ function liveText(k) {
     case "clock": return "Shows the time from your PC.";
     case "date": return "Shows today's date from your PC.";
     case "weather": return src ? `Shows the weather right now, ${src}.` : "Shows the weather right now. Choose your city below to turn it on.";
-    case "forecast": return src ? `Shows the ${w.field === "low" ? "low" : "high"} for ${+w.day ? (+w.day === 1 ? "tomorrow" : w.day + " days from now") : "today"}, ${src}. The day moves forward every midnight.` : "Shows the forecast once a city is chosen on a weather key.";
+    case "forecast": return src ? `Shows the ${w.field === "low" ? "low" : "high"} for ${+w.day ? (+w.day === 1 ? "tomorrow" : w.day + " days from now") : "today"}, ${src}. The day moves forward every midnight.` : "Shows the forecast once a city is chosen on a weather button.";
     case "volume": return "Shows your PC's volume, or Muted. " + bySpk;
     case "app_volume": return `Shows the volume of ${app || "an app"}, or Off when it isn't playing sound.`;
     case "volume_button": return (w.dir === "up" ? `Turns amber when ${app || "the volume"} is at 100%.` : `Turns red when ${app || "the sound"} is muted or at 0%.`);
@@ -684,15 +684,15 @@ function liveText(k) {
     case "ha_state": return "Shows a value from Home Assistant, and changes when it changes there.";
     case "fastrecord": return "Shows how many minutes FastRecord has ready to save. Off means it isn't recording, and Saved means a clip was just saved.";
     case "poe2": return {zone: "Shows the area you're in and its level, from the game's log file. Blank when the game is closed.", time: "Shows how long you've been in this area. Starts over when you change areas.",
-      level: "Shows your character's level, from the game's log file. The green border is your XP, and it only updates when you press this key.", deaths: "Shows your character's deaths, from the game's log file.",
+      level: "Shows your character's level, from the game's log file. The green border is your XP, and it only updates when you press this button.", deaths: "Shows your character's deaths, from the game's log file.",
       divine: "Shows what a Divine Orb is worth in Exalted (ex) and Chaos (c), from poe.ninja, updated every 30 minutes."}[w.show || "zone"];
   }
-  return "The text or picture on this key updates on its own.";
+  return "The text or picture on this button updates on its own.";
 }
 function keyPanel() {
   const k = key(), a = k.action, wd = k.widget?.type;
   const labelled = !wd, own = liveName(k);
-  const nameBox = own ? h("textarea", {rows: 2, maxlength: 40, placeholder: "Name", value: own.get, "aria-label": "Name on the key", oninput: e => setKey({widget: own.set(key().widget, e.target.value)}, "label", true)}) : labelled ? h("textarea", {id: "label", rows: 2, maxlength: 40, placeholder: "Name", value: k.label || "", "aria-label": "Name on the key",
+  const nameBox = own ? h("textarea", {rows: 2, maxlength: 40, placeholder: "Name", value: own.get, "aria-label": "Name on the button", oninput: e => setKey({widget: own.set(key().widget, e.target.value)}, "label", true)}) : labelled ? h("textarea", {id: "label", rows: 2, maxlength: 40, placeholder: "Name", value: k.label || "", "aria-label": "Name on the button",
     oninput: e => setKey({label: e.target.value, ...guessIcon(e.target.value)}, "label", true)}) : h("div", {class: "live", style: "margin:0"}, h("b", null, "Changes by itself"), liveText(k));
   const jumps = [["action", ""], ["hold_action", " (press and hold)"]].map(([f, t]) => [target(k[f]), t]).filter(x => x[0]);
   const doRow = (f, title, none) => h("div", {class: "row"}, h("span", null, h("b", null, title), h("span", {id: "does-" + f}, describe(k[f]) || none)),
@@ -704,7 +704,7 @@ function keyPanel() {
     wd && own && h("div", {class: "live"}, h("b", null, "Changes by itself"), liveText(k)),
     jumps.length > 0 && h("div", {class: "jump"}, jumps.map(([s, t]) => h("button", {onclick: () => open(s.id)}, `Go to ${s.name}${t}`, ic("E72A")))),
     options(k, "action"), options(k, "hold_action"), look(k, labelled), more(k)),
-    h("div", {class: "foot"}, h("button", {onclick: () => tryIt(sel), disabled: !canTry(a), title: sendsKeys(a) ? "Shortcuts and text can only be tried on the deck" : "Do it now"}, "Try it"), h("button", {onclick: saveMine}, "Save to My keys"), h("span", {class: "sp"}), h("button", {class: "quiet", onclick: clearKey}, "Delete"))];
+    h("div", {class: "foot"}, h("button", {onclick: () => tryIt(sel), disabled: !canTry(a), title: sendsKeys(a) ? "Shortcuts and text can only be tried on the deck" : "Do it now"}, "Try it"), h("button", {onclick: saveMine}, "Save to My buttons"), h("span", {class: "sp"}), h("button", {class: "quiet", onclick: clearKey}, "Delete"))];
 }
 /** While a shortcut still has the plain keyboard icon (or one guessed here), pick one that fits its name. */
 let guessed = null;
@@ -731,7 +731,7 @@ function options(k, field) {
       h("select", {style: "width:130px", "aria-label": "Other key", value: main, onchange: e => build(mods.filter(m => parts.includes(m)), e.target.value)},
         [...new Set(["", main, ..."abcdefghijklmnopqrstuvwxyz0123456789", ...Array.from({length: 12}, (_, i) => "f" + (i + 1)), ...Object.keys(KEYNAME).filter(x => !mods.includes(x)), ...Array.from({length: 10}, (_, i) => "num" + i)])].map(x => h("option", {value: x, selected: x === main}, x ? nice(x) : "Other key…")))));
     out.push(h("h3", null, t("Hold the keys down for")), seg([[0, "A tap"], [500, "0.5 s"], [1000, "1 s"], [1500, "1.5 s"], [2500, "2.5 s"]], a.hold_ms || 0, v => act({hold_ms: v || undefined})));
-    if (!held && freshShortcut && a.keys && !live) out.push(h("button", {style: "margin-top:14px;width:100%", onclick: nextShortcut}, "Add another shortcut key", ic("E72A")));
+    if (!held && freshShortcut && a.keys && !live) out.push(h("button", {style: "margin-top:14px;width:100%", onclick: nextShortcut}, "Add another shortcut button", ic("E72A")));
   }
   if (a?.type === "url" && /^https?:/.test(a.url)) out.push(h("h3", null, t("Website address")), h("input", {value: a.url, onchange: e => act({url: e.target.value})}));
   if (a?.type === "text") out.push(h("h3", null, t("Text to type")), h("textarea", {rows: 3, value: a.text, oninput: e => setKey({[field]: {...key()[field], text: e.target.value}}, "text" + field, true)}));
@@ -757,19 +757,19 @@ function liveName(k) {
 }
 const saveMine = () => {
   const k = clone(key()), i = h("input", {maxlength: 40, "aria-label": "Name", value: (liveName(k)?.get || k.label || k.widget?.name || describe(k.action) || k.widget?.type || "").replace("\n", " ")});
-  const go = guard(async e => { e.preventDefault(); mine = await api("/easy/my-keys", {name: i.value, key: k}); dlg.close(); toast("Saved to My keys"); });
-  dialog("Save to My keys", h("form", {onsubmit: go, style: "display:grid;gap:14px"}, h("p", {class: "dim"}, "Saves a copy you can add to any screen. Using a name you already have replaces that key."), i, h("div", null, h("button", {class: "main"}, "Save"))), true);
+  const go = guard(async e => { e.preventDefault(); mine = await api("/easy/my-keys", {name: i.value, key: k}); dlg.close(); toast("Saved to My buttons"); });
+  dialog("Save to My buttons", h("form", {onsubmit: go, style: "display:grid;gap:14px"}, h("p", {class: "dim"}, "Saves a copy you can add to any screen. Using a name you already have replaces that button."), i, h("div", null, h("button", {class: "main"}, "Save"))), true);
   i.select();
 };
 const dropMine = guard(async it => { mine = await api("/easy/my-keys/" + encodeURIComponent(it.id), undefined, "DELETE"); panel();
-  toast("Removed from My keys", "Undo", guard(async () => { mine = await api("/easy/my-keys", {name: it.name, key: it.key}); panel(); })); });
+  toast("Removed from My buttons", "Undo", guard(async () => { mine = await api("/easy/my-keys", {name: it.name, key: it.key}); panel(); })); });
 
 // ---------- more options: a form for every action and live type the app (or an add-on) has ----------
 // [name, help] for each type; add-ons and anything missing here use their own description
 const TYPES = {
   hotkey: ["Keyboard shortcut", "Presses keys. Separate steps with a comma, like ctrl+c, ctrl+v."], text: ["Type text", "Types the text into the window in front."],
   launch: ["Open an app or file"], url: ["Open a website or link"], focus: ["Switch to an open app"], media: ["Music control"], volume: ["Volume", "Fill in one of these."], app_volume: ["App volume", "Fill in the app and one of the others."],
-  audio_output: ["Switch speakers / headset"], mic: ["Microphone mute"], brightness: ["Deck brightness", "Fill in one of these."], led: ["Light strip", "Fill in the ones you want to change."], scene: ["Open a screen", "The Go back key returns from it."],
+  audio_output: ["Switch speakers / headset"], mic: ["Microphone mute"], brightness: ["Deck brightness", "Fill in one of these."], led: ["Light strip", "Fill in the ones you want to change."], scene: ["Open a screen", "The Go back button returns from it."],
   back: ["Go back"], home: ["Home screen"], base: ["Switch to a screen", "Like Open a screen, but Go back doesn't return."], base_next: ["Next screen"], base_prev: ["Previous screen"], toggle_auto: ["Turn screen switching on or off", "For games and apps."],
   shell: ["Run a command", "Runs with no window."], http: ["Web request"], system: ["Lock, sleep or screen off"], thermostat: ["Thermostat", "Home Assistant thermostat."], ha_service: ["Home Assistant action"],
   multi: ["Several steps", "Runs the steps from top to bottom."], delay: ["Wait"], poe2_xp: ["Path of Exile 2: read XP bar", "Reads the XP bar once per press."],
@@ -778,7 +778,7 @@ const TYPES = {
 const FIELDS = {"hotkey.keys": "Keys, like ctrl+shift+m", "hotkey.hold_ms": "Hold for (milliseconds)", "hotkey.app": "Only while this app is in front (optional)", "text.text": "Text", "launch.path": "App, file or folder", "launch.args": "Launch options (optional)",
   "launch.focus_if_running": "Switch to it if it's already open", "launch.exe": "Program name to look for (optional)", "url.url": "Address", "audio_output.devices": "Device names, separated by | (blank = all)", "delay.ms": "Milliseconds", "multi.delay_ms": "Wait between steps (milliseconds)",
   "led.color": "Color, like #38bdf8, or off", "clock.format": "Format (strftime)", "date.format": "Format (strftime)", "thermostat.step": "Degrees to change, like 1 or -1", "volume_button.dir": "Direction", "volume_button.bare": "Hide the text", "forecast.day": "Day (0 = today)", "forecast.field": "Show",
-  "ha_sensor.name": "Name on the key", "ha_sensor.unit": "Unit (blank = °)", "ha_sensor.thresholds": "Limits to use (optional)", "ha_select.states": "Look for each state (JSON)", "ha_state.format": "Number format, like {:.0f}° (optional)", "ha_state.attribute": "Attribute (optional)", "ha_service.data": "Extra data (JSON, optional)",
+  "ha_sensor.name": "Name on the button", "ha_sensor.unit": "Unit (blank = °)", "ha_sensor.thresholds": "Limits to use (optional)", "ha_select.states": "Look for each state (JSON)", "ha_state.format": "Number format, like {:.0f}° (optional)", "ha_state.attribute": "Attribute (optional)", "ha_service.data": "Extra data (JSON, optional)",
   "shell.shell": "Run with", "fastrecord.url": "Address (blank = this PC)", "fastrecord.token": "FastRecord token", "http.body": "Body (JSON, optional)", "http.headers": "Headers (JSON, optional)", "http.url": "Address", "poe2.show": "Show", "system.op": "Do this", "media.key": "Button", "audio_output.label": "Name",
   step: "Change by (use - for down)", set: "Set to (0 to 100)", mute: "Mute", app: "App, like spotify.exe", entity_id: "Entity ID", scene: "Screen", action: "Action"};
 const WORDS = {monitor_off: "Turn off monitor", play_pause: "Play / pause", prev: "Previous", toggle: "Switch on / off", cmd: "Command Prompt", powershell: "PowerShell", divine: "Divine Orb price", zone: "Zone", POST: "POST", GET: "GET", PUT: "PUT"};
@@ -825,7 +825,7 @@ function steps(get, set) {
       h("button", {type: "button", class: "quiet", "aria-label": "Remove step", onclick: () => edit(n => n.splice(i, 1))}, ic("E74D"))),
       typeForm(lib.actions, () => get()[i], v => { const n = [...get()]; n[i] = v || {type: "none"}; set(n); }, "Choose…", true))),
       h("button", {type: "button", onclick: () => edit(n => n.push({type: "none"}))}, ic("E710"), "Add a step"),
-      h("p", {class: "dim small"}, "Some online games ban keys that do more than one thing per press."));
+      h("p", {class: "dim small"}, "Some online games ban buttons that do more than one thing per press."));
   };
   draw(); return box;
 }
@@ -932,7 +932,7 @@ const addDialog = guard(async () => {
   const fill = () => {
     const q = find.value.toLowerCase(), hit = n => n.toLowerCase().includes(q);
     const tile = (kind, id, name, icon, tag) => h("button", {class: "item", onclick: () => add(kind, id)}, pic(icon.startsWith("steam:") ? {image: icon} : {icon}), h("span", {class: "nm"}, name, tag && h("div", {class: "tag"}, tag)));
-    list.replaceChildren(...g.games.filter(x => hit(x.name)).map(x => tile("game", x.id, x.name, x.icon, x.screen ? "On your deck" : x.ready_made ? "Keys already set up" : "")),
+    list.replaceChildren(...g.games.filter(x => hit(x.name)).map(x => tile("game", x.id, x.name, x.icon, x.screen ? "On your deck" : x.ready_made ? "Buttons already set up" : "")),
       ...(q ? (pc?.apps || []).filter(x => hit(x.name)).slice(0, 30).map(x => tile("app", x.key.icon.slice(4), x.name, x.key.icon)) : []));
     if (!list.children.length) list.append(h("p", {class: "dim"}, q ? "No results. If it's installed somewhere unusual, add an empty screen and link it to the program." : "No games found. Type an app's name to find it."));
   };
@@ -948,7 +948,7 @@ const addDialog = guard(async () => {
 const importFile = guard(async f => {
   let pack; try { pack = JSON.parse(await f.text()); } catch { throw new Error("That file isn't an M18 Deck screen."); }
   const r = await api("/easy/import", pack); dlg.close(); await loadScenes(); await open(r.id, {force: true});
-  toast(r.left_out ? `Screen added. ${r.left_out} key${r.left_out > 1 ? "s" : ""} left out for safety.` : "Screen added");
+  toast(r.left_out ? `Screen added. ${r.left_out} button${r.left_out > 1 ? "s" : ""} left out for safety.` : "Screen added");
 });
 
 /** Page 2 (3, 4...) of the current screen. The right button opens it. On a screen in the Previous / Next
@@ -957,7 +957,7 @@ const pageBase = s => s.name.replace(/ page \d+$/, "").slice(0, 32);
 function nextPage() { const base = pageBase(scene); let n = 2; while (scenes.some(s => s.name === `${base} page ${n}`)) n++; return {base, n}; }
 function pageDialog() {
   const parent = sid, {base, n} = nextPage(), byKey = mainIds.includes(sid), free = POS.find(p => !scene.keys[p]), title = `${base} page ${n}`;
-  if (byKey && !free) return dialog(`Add page ${n}`, h("p", null, `Page ${n} needs a key on ${scene.name} to open it, and every key is in use. Delete one, then try again.`), true);
+  if (byKey && !free) return dialog(`Add page ${n}`, h("p", null, `Page ${n} needs a button on ${scene.name} to open it, and every button is in use. Delete one, then try again.`), true);
   const add = copy => guard(async () => {
     dlg.close(); await saving;
     const {id} = await api("/easy/screens", {kind: "blank", name: title});
@@ -973,7 +973,7 @@ function pageDialog() {
     await loadScenes(); await open(id, {force: true});
     toast(`Page ${n} added`, "Undo", async () => { await undo(); await undo(); });
   });
-  dialog(`Add page ${n} to ${base}`, [h("p", null, byKey ? `Adds a “Page ${n}” key to ${scene.name} that opens it. The deck's left button goes back.` : "On the deck, the right button opens it and the left button goes back."),
+  dialog(`Add page ${n} to ${base}`, [h("p", null, byKey ? `Adds a “Page ${n}” button to ${scene.name} that opens it. The left round button goes back.` : "On the deck, the right round button opens it and the left one goes back."),
     h("div", {class: "row", style: "margin-top:20px"}, h("button", {class: "main", onclick: add(false)}, "Empty page"), h("button", {onclick: add(true)}, "Copy of this page"))], true);
 }
 let autoT;
@@ -1014,10 +1014,10 @@ function backupBox() {
   const when = t => new Date(t * 1000).toLocaleString([], {month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit"});
   const reload = () => { onbeforeunload = null; location.reload(); };
   const draw = l => list.replaceChildren(...l.map(b => h("div", {class: "line"}, h("span", {class: "nm", style: "flex:1;min-width:0;padding:6px 0"}, b.name, h("div", {class: "dim small"}, `${when(b.time)}, ${b.screens} screen${b.screens === 1 ? "" : "s"}${b.auto ? ", saved automatically" : ""}`)),
-    h("button", {"aria-label": "Load " + b.name, onclick: () => ask(`Load “${b.name}”?`, "This replaces everything on your deck: screens, keys and settings. Your deck as it is now is saved under Backups first.", "Load backup", async () => { await saving; await api(`/easy/backups/${b.id}/load`, undefined, "POST"); reload(); })}, "Load"),
+    h("button", {"aria-label": "Load " + b.name, onclick: () => ask(`Load “${b.name}”?`, "This replaces everything on your deck: screens, buttons and settings. Your deck as it is now is saved under Backups first.", "Load backup", async () => { await saving; await api(`/easy/backups/${b.id}/load`, undefined, "POST"); reload(); })}, "Load"),
     h("button", {class: "quiet del", title: "Delete backup", "aria-label": "Delete " + b.name, onclick: () => ask(`Delete “${b.name}”?`, "This can't be undone.", "Delete backup", async () => { await api("/easy/backups/" + b.id, undefined, "DELETE"); settingsDialog(); })}, ic("E74D")))));
   api("/easy/backups").then(draw).catch(e => toast(e.message));
-  return h("div", null, h("p", {class: "dim small", style: "margin-bottom:8px"}, "Saves every screen, key and setting."),
+  return h("div", null, h("p", {class: "dim small", style: "margin-bottom:8px"}, "Saves every screen, button and setting."),
     h("form", {class: "row", onsubmit: guard(async e => { e.preventDefault(); await saving; draw(await api("/easy/backups", {name: name.value})); name.value = ""; toast("Backup saved"); })}, name, h("button", {class: "main"}, "Save backup")),
     h("div", {style: "height:8px"}), list,
     h("div", {class: "set", style: "border-top:1px solid var(--line);margin-top:8px"}, h("div", null, "Start over", h("div", {class: "dim small"}, "Go back to the screens of a new install")),
@@ -1031,7 +1031,7 @@ const settingsDialog = guard(async () => {
     h("h3", null, "City for the weather"), cityBox(() => pictures()), h("div", {style: "height:10px"}),
     seg([["F", "°F"], ["C", "°C"]], settings.weather?.unit, guard(async v => { await patch({weather: {unit: v}}); settingsDialog(); })),
     h("h3", null, "Deck"),
-    set("Home screen", "Where the deck's middle button goes", h("select", {"aria-label": "Home screen", onchange: guard(e => setHome(e.target.value))}, scenes.map(s => h("option", {value: s.id, selected: s.id === info.home}, s.name)))),
+    set("Home screen", "Where the middle round button goes", h("select", {"aria-label": "Home screen", onchange: guard(e => setHome(e.target.value))}, scenes.map(s => h("option", {value: s.id, selected: s.id === info.home}, s.name)))),
     set("Switch screens for games and apps", "Shows a linked screen while its game or app is in front", check(state.auto_switch, async v => { await api("/auto/" + v, undefined, "POST"); state.auto_switch = v; deckLayout(); })),
     set("Dim the deck when unused", null, h("select", {onchange: guard(e => patch({idle: {after_min: +e.target.value}}))}, [[0, "Never"], [10, "After 10 min"], [30, "After 30 min"], [60, "After 1 hour"]].map(([v, t]) => h("option", {value: v, selected: v === settings.idle?.after_min}, t)))),
     info.autostart !== null && set("Start with Windows", null, check(info.autostart, v => api("/easy/autostart/" + v, undefined, "POST"))),
@@ -1042,7 +1042,7 @@ const settingsDialog = guard(async () => {
 });
 function welcome() {
   dialog("Welcome to M18 Deck", [h("p", null, "You have a Home screen, your apps, and your games. For more, choose Add a screen."),
-    h("p", {style: "margin-top:12px"}, "Click a key to change it, or drag it to move it. Changes save automatically."),
+    h("p", {style: "margin-top:12px"}, "Click a button to change it, or drag it to move it. Changes save automatically."),
     h("p", {style: "margin-top:12px"}, "The left and right round buttons step through your screens in the order shown along the top. The middle one goes home."),
     h("h3", null, "City for the weather (optional)"), cityBox(() => pictures()),
     h("div", {style: "margin-top:20px"}, h("button", {class: "main", onclick: () => dlg.close()}, "Start"))], true);
@@ -1060,7 +1060,7 @@ function screenMenu(e) {
     mainIds.includes(sid) && m("Move left", () => shift(-1), mainIds[0] === sid), mainIds.includes(sid) && m("Move right", () => shift(1), mainIds.at(-1) === sid),
     m("Make a copy", guard(async () => { const {id} = await api("/easy/screens", {kind: "blank", name: scene.name + " copy"}); await put(id, {...clone(scene), name: scene.name + " copy", apps: [], games: []}); await loadScenes(); await open(id, {force: true}); remember(id, null, scene); })),
     m("Save as a file to share", guard(async () => { const p = await api("/easy/export/" + sid), a = h("a", {href: URL.createObjectURL(new Blob([JSON.stringify(p)])), download: scene.name.replace(/[^\w -]/g, "") + ".m18"}); a.click();
-      toast("Saved to Downloads." + (p.left_out ? ` ${p.left_out} key${p.left_out > 1 ? "s" : ""} left out because they only work on this PC.` : "")); })),
+      toast("Saved to Downloads." + (p.left_out ? ` ${p.left_out} button${p.left_out > 1 ? "s" : ""} left out because they only work on this PC.` : "")); })),
     m(inRing ? "Skip with Previous / Next" : "Include with Previous / Next", async () => { await change(s => { if (inRing) s.rotation = false; else delete s.rotation; }); await loadScenes(); }, sid === info.home),
     m("Delete screen", guard(async () => { const old = clone(scene), id = sid; await put(id, null); remember(id, old, null); await loadScenes(); await open(info.home); toast("Screen deleted", "Undo", undo); }), sid === info.home));
 }
@@ -1135,7 +1135,7 @@ const loadPc = guard(async () => {
 guard(async () => {
   [lib, info, state, settings] = await Promise.all([api("/easy/library"), api("/easy/status"), api("/state"), api("/settings")]);
   scenes = (await api("/scenes")).scenes;
-  $("#recolor").append(...[...accents()].map(([v, c, n]) => h("button", {title: `Make all keys ${n}`, "aria-label": `Make all keys ${n}`, style: `background:${c};width:22px;height:22px`,
+  $("#recolor").append(...[...accents()].map(([v, c, n]) => h("button", {title: `Make all buttons ${n}`, "aria-label": `Make all buttons ${n}`, style: `background:${c};width:22px;height:22px`,
     onclick: () => { change(s => { for (const k of Object.values(s.keys)) if (isText(k)) k.fg = c; else if (k.icon?.startsWith("fluent:") || isWeather(k)) k.icon_color = v; }); toast("Colors changed", "Undo", undo); }})));
   await open(state.current, {show: false, force: true});
   mine = await api("/easy/my-keys").catch(e => (toast(e.message), []));

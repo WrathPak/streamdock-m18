@@ -1,6 +1,6 @@
 {
  "name": "REAPER",
- "description": "Transport, editing and mixer keys for REAPER.",
+ "description": "Transport, editing and mixer buttons for REAPER.",
  "apps": [
   "reaper.exe"
  ],

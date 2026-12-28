@@ -23,7 +23,7 @@ from .store import POSITIONS
 from .widgets import WIDGET_SCHEMA
 
 KEY_FIELDS = {
-    "label": "Text on the key (\\n for a 2nd line).",
+    "label": "Text on the button (\\n for a 2nd line).",
     "icon": "Emoji/glyph (🔊, ▶), image file in data/images, absolute path, 'exe:C:\\\\path\\\\app.exe' (app icon) or 'steam:<appid>'.",
     "image": "Full-bleed background image (same sources as icon).",
     "bg": "Background colour #rrggbb.", "fg": "Text colour #rrggbb.",
@@ -40,7 +40,7 @@ SCENE_FIELDS = {
     "defaults": "Key fields applied to every key in the scene (e.g. bg).",
     "aux": "Optional per-scene override of the 3 bottom buttons: {left|middle|right: {label, press, hold}}.",
     "led_color": "Optional LED strip colour while this scene shows (#rrggbb or 'off').",
-    "rotation": "false = hidden from left/right cycling (only reachable from a key's scene action).",
+    "rotation": "false = hidden from left/right cycling (only reachable from a button's scene action).",
 }
 
 
@@ -127,7 +127,7 @@ def create_app(engine: Engine) -> FastAPI:
 
     @app.post("/api/led/brightness/{pct}")
     def led_brightness(pct: int):
-        """LED light strip brightness (independent of the key screens)."""
+        """LED light strip brightness (independent of the button screens)."""
         engine.set_led_brightness(pct)
         return engine.state()
 

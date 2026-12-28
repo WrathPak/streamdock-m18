@@ -66,7 +66,7 @@ main{display:grid;grid-template-columns:240px minmax(420px,1fr) 360px;gap:14px;p
   <span class="pill">Showing: <b id="cur">–</b></span>
   <span class="pill">Focused app: <b id="fg">–</b></span>
   <label class="pill" style="margin:0;color:var(--text);cursor:pointer"><input type="checkbox" id="auto" style="width:auto;vertical-align:middle"> App auto-switch</label>
-  <span class="pill" title="Key screen brightness">Screens <input type="range" id="bright" min="0" max="100" style="width:100px;vertical-align:middle;padding:0"></span>
+  <span class="pill" title="Button screen brightness">Screens <input type="range" id="bright" min="0" max="100" style="width:100px;vertical-align:middle;padding:0"></span>
   <span class="pill" title="LED light strip brightness and color">LEDs <input type="range" id="ledBright" min="0" max="100" style="width:100px;vertical-align:middle;padding:0">
     <input type="color" id="ledColor" style="width:26px;height:20px;padding:0;border:0;vertical-align:middle;background:none"></span>
   <span class="grow"></span>
@@ -109,7 +109,7 @@ main{display:grid;grid-template-columns:240px minmax(420px,1fr) 360px;gap:14px;p
           <div class="aux" id="aux"></div>
         </div>
       </div>
-      <div class="muted">Click a key to edit · drag to swap · bottom buttons are global unless this scene overrides them.</div>
+      <div class="muted">Click a button to edit · drag to swap · bottom buttons are global unless this scene overrides them.</div>
       <label>Auto-show this scene when these apps are focused</label>
       <div id="apps" class="chips"></div>
       <div class="row" style="margin-top:6px">
@@ -127,7 +127,7 @@ main{display:grid;grid-template-columns:240px minmax(420px,1fr) 360px;gap:14px;p
   <section>
     <div class="card" id="editor">
       <h2 id="edTitle">Key</h2>
-      <div class="preview"><img id="edPrev" alt=""><div class="muted" id="edPosInfo">Select a key</div></div>
+      <div class="preview"><img id="edPrev" alt=""><div class="muted" id="edPosInfo">Select a button</div></div>
       <div id="keyFields">
         <label>Label</label><input id="fLabel" placeholder="text (\n = new line)">
         <label>Icon</label><input id="fIcon" placeholder="emoji, image name, exe:C:\path\app.exe, steam:appid">
@@ -152,7 +152,7 @@ main{display:grid;grid-template-columns:240px minmax(420px,1fr) 360px;gap:14px;p
       <label>Hold action (long-press, optional)</label>
       <div class="actbox" id="holdBox"></div>
       <div class="row" style="margin-top:12px">
-        <button class="pri" id="btnSaveKey">Save key</button>
+        <button class="pri" id="btnSaveKey">Save button</button>
         <button id="btnTest">Test action</button>
         <button class="danger" id="btnClear">Clear</button>
       </div>
@@ -440,7 +440,7 @@ $("#btnSaveKey").onclick = async () => {
       await saveScene();
     } else {
       await api(`/scenes/${sel}/keys/${selKey}`, {method: "PUT", body: readKey()});
-      await selectScene(sel, true); toast("Key saved");
+      await selectScene(sel, true); toast("Button saved");
     }
   } catch (e) { toast("Invalid: " + e.message); }
 };
