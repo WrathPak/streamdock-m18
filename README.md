@@ -71,3 +71,7 @@ pythonw run.pyw
 - weather comes from Open-Meteo and PoE2 prices from poe.ninja, so those buttons need internet
 
 Not affiliated with Mirabox. USB protocol notes from [bidoofgoo/streamdock-m18](https://github.com/bidoofgoo/streamdock-m18).
+
+## license
+
+MIT
