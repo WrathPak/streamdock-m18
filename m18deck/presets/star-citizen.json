@@ -1,0 +1,159 @@
+{
+ "name": "Star Citizen",
+ "description": "Ship controls and a combat page. Uses the default keybinds.",
+ "apps": [
+  "starcitizen.exe"
+ ],
+ "led_color": "#22d3ee",
+ "defaults": {
+  "bg": "#000000"
+ },
+ "keys": {
+  "r0c0": {
+   "label": "Flight Rdy",
+   "icon": "fluent:E709",
+   "icon_color": "green",
+   "action": {
+    "type": "hotkey",
+    "keys": "ralt+r"
+   }
+  },
+  "r0c1": {
+   "label": "Power",
+   "icon": "fluent:E7E8",
+   "icon_color": "green",
+   "action": {
+    "type": "hotkey",
+    "keys": "u"
+   }
+  },
+  "r0c2": {
+   "label": "Engines",
+   "icon": "fluent:EC4A",
+   "icon_color": "sky",
+   "action": {
+    "type": "hotkey",
+    "keys": "i"
+   }
+  },
+  "r0c3": {
+   "label": "Shields",
+   "icon": "fluent:EA18",
+   "icon_color": "blue",
+   "action": {
+    "type": "hotkey",
+    "keys": "o"
+   }
+  },
+  "r0c4": {
+   "label": "Weapons",
+   "icon": "fluent:F272",
+   "icon_color": "red",
+   "action": {
+    "type": "hotkey",
+    "keys": "p"
+   }
+  },
+  "r1c0": {
+   "label": "Gear",
+   "icon": "fluent:E896",
+   "icon_color": "amber",
+   "action": {
+    "type": "hotkey",
+    "keys": "n"
+   },
+   "hold_action": {
+    "type": "hotkey",
+    "keys": "n",
+    "hold_ms": 1500
+   }
+  },
+  "r1c1": {
+   "label": "ATC",
+   "icon": "fluent:E95B",
+   "icon_color": "sky",
+   "action": {
+    "type": "hotkey",
+    "keys": "lalt+n"
+   }
+  },
+  "r1c2": {
+   "label": "VTOL",
+   "icon": "fluent:F0AD",
+   "icon_color": "teal",
+   "action": {
+    "type": "hotkey",
+    "keys": "k"
+   }
+  },
+  "r1c3": {
+   "label": "Lights",
+   "icon": "fluent:EA80",
+   "icon_color": "amber",
+   "action": {
+    "type": "hotkey",
+    "keys": "l"
+   }
+  },
+  "r1c4": {
+   "label": "Quantum",
+   "icon": "fluent:E945",
+   "icon_color": "violet",
+   "action": {
+    "type": "hotkey",
+    "keys": "b",
+    "hold_ms": 1000
+   }
+  },
+  "r2c0": {
+   "label": "Exit Seat",
+   "icon": "fluent:E72D",
+   "icon_color": "slate",
+   "action": {
+    "type": "hotkey",
+    "keys": "y",
+    "hold_ms": 1200
+   }
+  },
+  "r2c1": {
+   "label": "Cruise",
+   "icon": "fluent:EC49",
+   "icon_color": "teal",
+   "action": {
+    "type": "hotkey",
+    "keys": "lalt+c"
+   }
+  },
+  "r2c2": {
+   "label": "Scan",
+   "icon": "fluent:E8A3",
+   "icon_color": "teal",
+   "action": {
+    "type": "hotkey",
+    "keys": "v"
+   }
+  },
+  "r2c3": {
+   "label": "Ping",
+   "icon": "fluent:E701",
+   "icon_color": "teal",
+   "action": {
+    "type": "hotkey",
+    "keys": "tab",
+    "hold_ms": 800
+   }
+  },
+  "r2c4": {
+   "label": "Combat",
+   "icon": "fluent:E730",
+   "icon_color": "red",
+   "action": {
+    "type": "scene",
+    "scene": "sc-combat"
+   }
+  }
+ },
+ "with": [
+  "sc-combat"
+ ]
+}

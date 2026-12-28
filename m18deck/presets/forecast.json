@@ -1,0 +1,170 @@
+{
+ "name": "Forecast",
+ "description": "5-day forecast.",
+ "rotation": false,
+ "defaults": {
+  "bg": "#000000"
+ },
+ "keys": {
+  "r0c0": {
+   "widget": {
+    "type": "forecast",
+    "entity_id": "weather.forecast_home",
+    "day": 0,
+    "field": "high"
+   },
+   "font_size": 15,
+   "top_color": "#e5e7eb",
+   "action": {
+    "type": "back"
+   }
+  },
+  "r1c0": {
+   "widget": {
+    "type": "forecast",
+    "entity_id": "weather.forecast_home",
+    "day": 0,
+    "field": "low"
+   },
+   "label_pos": "middle",
+   "font_size": 17,
+   "fg": "#93c5fd",
+   "action": {
+    "type": "back"
+   }
+  },
+  "r2c0": {
+   "action": {
+    "type": "back"
+   }
+  },
+  "r0c1": {
+   "widget": {
+    "type": "forecast",
+    "entity_id": "weather.forecast_home",
+    "day": 1,
+    "field": "high"
+   },
+   "font_size": 15,
+   "top_color": "#e5e7eb",
+   "action": {
+    "type": "back"
+   }
+  },
+  "r1c1": {
+   "widget": {
+    "type": "forecast",
+    "entity_id": "weather.forecast_home",
+    "day": 1,
+    "field": "low"
+   },
+   "label_pos": "middle",
+   "font_size": 17,
+   "fg": "#93c5fd",
+   "action": {
+    "type": "back"
+   }
+  },
+  "r2c1": {
+   "action": {
+    "type": "back"
+   }
+  },
+  "r0c2": {
+   "widget": {
+    "type": "forecast",
+    "entity_id": "weather.forecast_home",
+    "day": 2,
+    "field": "high"
+   },
+   "font_size": 15,
+   "top_color": "#e5e7eb",
+   "action": {
+    "type": "back"
+   }
+  },
+  "r1c2": {
+   "widget": {
+    "type": "forecast",
+    "entity_id": "weather.forecast_home",
+    "day": 2,
+    "field": "low"
+   },
+   "label_pos": "middle",
+   "font_size": 17,
+   "fg": "#93c5fd",
+   "action": {
+    "type": "back"
+   }
+  },
+  "r2c2": {
+   "action": {
+    "type": "back"
+   }
+  },
+  "r0c3": {
+   "widget": {
+    "type": "forecast",
+    "entity_id": "weather.forecast_home",
+    "day": 3,
+    "field": "high"
+   },
+   "font_size": 15,
+   "top_color": "#e5e7eb",
+   "action": {
+    "type": "back"
+   }
+  },
+  "r1c3": {
+   "widget": {
+    "type": "forecast",
+    "entity_id": "weather.forecast_home",
+    "day": 3,
+    "field": "low"
+   },
+   "label_pos": "middle",
+   "font_size": 17,
+   "fg": "#93c5fd",
+   "action": {
+    "type": "back"
+   }
+  },
+  "r2c3": {
+   "action": {
+    "type": "back"
+   }
+  },
+  "r0c4": {
+   "widget": {
+    "type": "forecast",
+    "entity_id": "weather.forecast_home",
+    "day": 4,
+    "field": "high"
+   },
+   "font_size": 15,
+   "top_color": "#e5e7eb",
+   "action": {
+    "type": "back"
+   }
+  },
+  "r1c4": {
+   "widget": {
+    "type": "forecast",
+    "entity_id": "weather.forecast_home",
+    "day": 4,
+    "field": "low"
+   },
+   "label_pos": "middle",
+   "font_size": 17,
+   "fg": "#93c5fd",
+   "action": {
+    "type": "back"
+   }
+  },
+  "r2c4": {
+   "action": {
+    "type": "back"
+   }
+  }
+ }
+}

@@ -1,0 +1,10 @@
+hidapi
+pillow
+fastapi
+uvicorn
+pystray
+pycaw
+comtypes
+psutil
+winrt-Windows.Media.Control
+winrt-Windows.Foundation

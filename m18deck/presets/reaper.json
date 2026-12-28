@@ -1,0 +1,145 @@
+{
+ "name": "REAPER",
+ "description": "Transport, editing and mixer keys for REAPER.",
+ "apps": [
+  "reaper.exe"
+ ],
+ "defaults": {
+  "bg": "#000000"
+ },
+ "keys": {
+  "r0c0": {
+   "icon": "fluent:prev",
+   "label": "Start",
+   "action": {
+    "type": "hotkey",
+    "keys": "home"
+   },
+   "icon_color": "slate"
+  },
+  "r0c1": {
+   "icon": "fluent:play",
+   "label": "Play",
+   "action": {
+    "type": "hotkey",
+    "keys": "space"
+   },
+   "icon_color": "green"
+  },
+  "r0c2": {
+   "icon": "fluent:record",
+   "label": "Record",
+   "action": {
+    "type": "hotkey",
+    "keys": "ctrl+r"
+   },
+   "icon_color": "red"
+  },
+  "r0c3": {
+   "icon": "fluent:next",
+   "label": "End",
+   "action": {
+    "type": "hotkey",
+    "keys": "end"
+   },
+   "icon_color": "slate"
+  },
+  "r0c4": {
+   "icon": "fluent:repeat",
+   "label": "Loop",
+   "action": {
+    "type": "hotkey",
+    "keys": "r"
+   },
+   "icon_color": "sky"
+  },
+  "r1c0": {
+   "icon": "fluent:undo",
+   "label": "Undo",
+   "action": {
+    "type": "hotkey",
+    "keys": "ctrl+z"
+   },
+   "icon_color": "slate"
+  },
+  "r1c1": {
+   "icon": "fluent:redo",
+   "label": "Redo",
+   "action": {
+    "type": "hotkey",
+    "keys": "ctrl+shift+z"
+   },
+   "icon_color": "slate"
+  },
+  "r1c2": {
+   "icon": "fluent:cut",
+   "label": "Split",
+   "action": {
+    "type": "hotkey",
+    "keys": "s"
+   },
+   "icon_color": "pink"
+  },
+  "r1c3": {
+   "icon": "fluent:add",
+   "label": "New track",
+   "action": {
+    "type": "hotkey",
+    "keys": "ctrl+t"
+   },
+   "icon_color": "teal"
+  },
+  "r1c4": {
+   "icon": "fluent:save",
+   "label": "Save",
+   "action": {
+    "type": "hotkey",
+    "keys": "ctrl+s"
+   },
+   "icon_color": "green"
+  },
+  "r2c0": {
+   "icon": "fluent:mixer",
+   "label": "Mixer",
+   "action": {
+    "type": "hotkey",
+    "keys": "ctrl+m"
+   },
+   "icon_color": "teal"
+  },
+  "r2c1": {
+   "icon": "fluent:zoom",
+   "label": "Zoom fit",
+   "action": {
+    "type": "hotkey",
+    "keys": "ctrl+pagedown"
+   },
+   "icon_color": "sky"
+  },
+  "r2c2": {
+   "icon": "fluent:mixer",
+   "label": "FX",
+   "action": {
+    "type": "hotkey",
+    "keys": "f"
+   },
+   "icon_color": "teal"
+  },
+  "r2c3": {
+   "icon": "fluent:flag",
+   "label": "Marker",
+   "action": {
+    "type": "hotkey",
+    "keys": "m"
+   },
+   "icon_color": "amber"
+  },
+  "r2c4": {
+   "widget": {
+    "type": "cpu"
+   },
+   "label_pos": "middle"
+  }
+ },
+ "cover": "fluent:music"
+}

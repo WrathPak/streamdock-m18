@@ -1,0 +1,497 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M18 Deck</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1' y='3' width='14' height='10' rx='2' fill='%2338bdf8'/></svg>">
+<style>
+:root{--bg:#0e1013;--panel:#161a1f;--panel2:#1d2229;--line:#2a313a;--text:#e6e9ee;--dim:#8b95a3;--acc:#38bdf8;--ok:#34d399;--warn:#fbbf24;--bad:#f87171;--r:10px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.4 "Segoe UI",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--panel2);border:1px solid var(--line);border-radius:7px;padding:6px 11px;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);color:#05202c;border-color:var(--acc);font-weight:600}
+button.danger:hover{border-color:var(--bad);color:var(--bad)}
+input,select,textarea{background:#0b0d10;border:1px solid var(--line);border-radius:7px;padding:6px 8px;width:100%}
+textarea{font-family:Consolas,monospace;font-size:12.5px;min-height:90px;resize:vertical}
+label{display:block;color:var(--dim);font-size:12px;margin:9px 0 3px}
+header{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--line);background:var(--panel)}
+header h1{font-size:16px;margin:0 8px 0 0}
+.pill{padding:3px 10px;border-radius:99px;background:var(--panel2);border:1px solid var(--line);font-size:12.5px;white-space:nowrap}
+.pill.ok{color:var(--ok)} .pill.bad{color:var(--bad)}
+.grow{flex:1}
+main{display:grid;grid-template-columns:240px minmax(420px,1fr) 360px;gap:14px;padding:14px;align-items:start}
+@media (max-width:1100px){main{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.card h2{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--dim);margin:0 0 8px}
+.scene{display:flex;gap:6px;align-items:center;padding:7px 8px;border-radius:7px;cursor:pointer;border:1px solid transparent}
+.scene:hover{background:var(--panel2)} .scene.sel{border-color:var(--acc);background:var(--panel2)}
+.scene .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tag{font-size:11px;padding:1px 6px;border-radius:5px;background:#0b0d10;color:var(--dim)}
+.tag.live{color:var(--ok)}
+.deck{background:#08090b;border:1px solid var(--line);border-radius:18px;padding:18px;display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(5,84px);gap:10px}
+.key{width:84px;height:84px;border-radius:10px;overflow:hidden;cursor:pointer;outline:2px solid transparent;position:relative;background:#000000}
+.key img{width:100%;height:100%;display:block;image-rendering:auto}
+.key.sel{outline-color:var(--acc)} .key.drop{outline-color:var(--warn)}
+.key .pos{position:absolute;left:4px;top:2px;font-size:10px;color:#fff8;text-shadow:0 0 2px #000}
+.aux{display:flex;justify-content:space-around;margin-top:14px}
+.auxb{width:110px;text-align:center;padding:7px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);font-size:12px;cursor:pointer}
+.auxb.sel{border-color:var(--acc)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:99px;padding:2px 9px;font-size:12px}
+.chip b{cursor:pointer;color:var(--dim);margin-left:4px}
+.emojis{display:flex;flex-wrap:wrap;gap:2px;margin-top:4px}
+.emojis span{cursor:pointer;font-size:18px;padding:2px;border-radius:4px}
+.emojis span:hover{background:var(--panel2)}
+.preview{display:flex;gap:12px;align-items:center}
+.preview img{width:96px;height:96px;border-radius:12px;border:1px solid var(--line)}
+.muted{color:var(--dim);font-size:12.5px}
+.tabs{display:flex;gap:4px;margin-bottom:8px}
+.tabs button.on{border-color:var(--acc);color:var(--acc)}
+.actbox{border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:4px;background:#12151a}
+#toast{position:fixed;right:16px;bottom:16px;background:var(--panel2);border:1px solid var(--line);padding:9px 14px;border-radius:9px;opacity:0;transition:.25s;pointer-events:none}
+#toast.show{opacity:1}
+.hint{font-size:11.5px;color:var(--dim);margin-top:3px}
+</style>
+</head>
+<body>
+<header>
+  <h1>M18 Deck</h1>
+  <span id="conn" class="pill">…</span>
+  <span class="pill">Showing: <b id="cur">–</b></span>
+  <span class="pill">Focused app: <b id="fg">–</b></span>
+  <label class="pill" style="margin:0;color:var(--text);cursor:pointer"><input type="checkbox" id="auto" style="width:auto;vertical-align:middle"> App auto-switch</label>
+  <span class="pill" title="Key screen brightness">Screens <input type="range" id="bright" min="0" max="100" style="width:100px;vertical-align:middle;padding:0"></span>
+  <span class="pill" title="LED light strip brightness and color">LEDs <input type="range" id="ledBright" min="0" max="100" style="width:100px;vertical-align:middle;padding:0">
+    <input type="color" id="ledColor" style="width:26px;height:20px;padding:0;border:0;vertical-align:middle;background:none"></span>
+  <span class="grow"></span>
+  <button id="btnBack">◀ Back</button>
+  <button id="btnHome">⌂ Home</button>
+  <a href="/easy" class="pill" style="color:var(--acc);text-decoration:none">Simple editor</a>
+  <a href="/docs" target="_blank" class="pill" style="color:var(--acc);text-decoration:none">API docs</a>
+</header>
+
+<main>
+  <section>
+    <div class="card">
+      <h2>Scenes</h2>
+      <div id="scenes"></div>
+      <div class="row" style="margin-top:8px">
+        <button id="btnNew">+ New</button><button id="btnDup">Duplicate</button>
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <h2>Background rotation</h2>
+      <div class="muted">Scenes the ◀ / ▶ bottom buttons cycle through.</div>
+      <div id="bases" class="chips"></div>
+      <div class="row" style="margin-top:6px"><select id="baseAdd"></select><button id="baseAddBtn" style="flex:0">Add</button></div>
+      <label>Home scene</label><select id="homeSel"></select>
+    </div>
+  </section>
+
+  <section>
+    <div class="card">
+      <div class="row" style="margin-bottom:10px">
+        <input id="sName" placeholder="Scene name" style="flex:2">
+        <button id="btnShow" class="pri" style="flex:0;white-space:nowrap">Show on device</button>
+        <button id="btnBase" style="flex:0;white-space:nowrap">Make background</button>
+        <button id="btnDel" class="danger" style="flex:0">Delete</button>
+      </div>
+      <input id="sDesc" placeholder="Description (optional)">
+      <div style="margin:14px 0;text-align:center">
+        <div class="deck">
+          <div class="grid" id="grid"></div>
+          <div class="aux" id="aux"></div>
+        </div>
+      </div>
+      <div class="muted">Click a key to edit · drag to swap · bottom buttons are global unless this scene overrides them.</div>
+      <label>Auto-show this scene when these apps are focused</label>
+      <div id="apps" class="chips"></div>
+      <div class="row" style="margin-top:6px">
+        <select id="appAdd"></select><button id="appAddBtn" style="flex:0">Bind</button>
+      </div>
+      <div class="hint">Recently focused apps are listed first. Or type an exe name: <input id="appType" placeholder="game.exe" style="width:150px;display:inline-block;padding:3px 6px"></div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="tabs"><button data-tab="json" class="on">Scene JSON</button><button data-tab="settings">Settings JSON</button></div>
+      <textarea id="rawJson" style="min-height:220px"></textarea>
+      <div class="row" style="margin-top:6px"><button id="rawSave" class="pri" style="flex:0">Save JSON</button><span class="muted" id="rawMsg"></span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="card" id="editor">
+      <h2 id="edTitle">Key</h2>
+      <div class="preview"><img id="edPrev" alt=""><div class="muted" id="edPosInfo">Select a key</div></div>
+      <div id="keyFields">
+        <label>Label</label><input id="fLabel" placeholder="text (\n = new line)">
+        <label>Icon</label><input id="fIcon" placeholder="emoji, image name, exe:C:\path\app.exe, steam:appid">
+        <div class="emojis" id="emojiPick"></div>
+        <div class="row" style="margin-top:6px">
+          <select id="imgPick"><option value="">images</option></select>
+          <select id="exePick"><option value="">app icon</option></select>
+        </div>
+        <div class="row" style="margin-top:6px"><input type="file" id="upload" accept="image/*"></div>
+        <label>Background image</label><input id="fImage" placeholder="optional full-bleed image">
+        <div class="row">
+          <div><label>Background</label><input type="color" id="fBg" value="#000000" style="height:34px;padding:2px"></div>
+          <div><label>Text</label><input type="color" id="fFg" value="#ffffff" style="height:34px;padding:2px"></div>
+          <div><label>Font px</label><input type="number" id="fFont" placeholder="auto"></div>
+          <div><label>Label</label><select id="fLabelPos"><option>bottom</option><option>middle</option><option>top</option><option>none</option></select></div>
+        </div>
+        <label>Widget (live label)</label>
+        <div class="actbox" id="widgetBox"></div>
+      </div>
+      <label>Action (press)</label>
+      <div class="actbox" id="actBox"></div>
+      <label>Hold action (long-press, optional)</label>
+      <div class="actbox" id="holdBox"></div>
+      <div class="row" style="margin-top:12px">
+        <button class="pri" id="btnSaveKey">Save key</button>
+        <button id="btnTest">Test action</button>
+        <button class="danger" id="btnClear">Clear</button>
+      </div>
+    </div>
+  </section>
+</main>
+<div id="toast"></div>
+
+<script>
+const $ = s => document.querySelector(s);
+const POS = []; for (let r=0;r<3;r++) for (let c=0;c<5;c++) POS.push(`r${r}c${c}`);
+const EMOJI = "🔊🔉🔇🎵⏯⏭⏮🎙🎧🖥💡🏠🎮🕹🚀📁🌐🔒⚙️📷🎬💬📝📅⏰🔥⭐❤️✅❌⬅️➡️⬆️⬇️🔁🧹☕🌙☀️🖱⌨️📊🛠🎨🧪🔴🟢🔵".match(/\p{Extended_Pictographic}\uFE0F?|./gu);
+let schema, settings, scenes = [], state = {}, sel = null, scene = null, selKey = null, ver = Date.now(), tab = "json";
+
+async function api(path, opts = {}) {
+  const r = await fetch("/api" + path, {headers: {"Content-Type": "application/json"}, ...opts,
+    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined});
+  if (!r.ok) { const t = await r.text(); toast("Error: " + t.slice(0, 200)); throw new Error(t); }
+  return r.headers.get("content-type")?.includes("json") ? r.json() : r;
+}
+function toast(t) { const e = $("#toast"); e.textContent = t; e.classList.add("show"); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove("show"), 2600); }
+
+// ---------------- action editor component ----------------
+function actionEditor(box, value, {allowNone = true} = {}) {
+  box.innerHTML = "";
+  const sel = document.createElement("select");
+  const types = Object.keys(schema.actions);
+  sel.innerHTML = (allowNone ? `<option value="">none</option>` : "") + types.map(t => `<option>${t}</option>`).join("");
+  sel.value = value?.type || "";
+  const desc = document.createElement("div"); desc.className = "hint";
+  const fields = document.createElement("div");
+  box.append(sel, desc, fields);
+  function build(v) {
+    fields.innerHTML = "";
+    const t = sel.value; desc.textContent = t ? schema.actions[t].desc : "";
+    if (!t) return;
+    for (const [p, spec] of Object.entries(schema.actions[t].params)) {
+      const l = document.createElement("label"); l.textContent = p + (spec.desc ? `: ${spec.desc}` : "");
+      let inp;
+      const cur = v?.[p];
+      if (spec.kind.startsWith("choice:")) {
+        inp = document.createElement("select");
+        inp.innerHTML = spec.kind.slice(7).split("|").map(o => `<option value="${o}">${o || "—"}</option>`).join("");
+        inp.value = cur ?? "";
+      } else if (spec.kind === "scene") {
+        inp = document.createElement("select");
+        inp.innerHTML = scenes.map(s => `<option value="${s.id}">${s.name} (${s.id})</option>`).join("");
+        inp.value = cur ?? "";
+      } else if (spec.kind === "bool") {
+        inp = document.createElement("input"); inp.type = "checkbox"; inp.style.width = "auto"; inp.checked = !!cur;
+      } else if (spec.kind === "json" || spec.kind === "action_list") {
+        inp = document.createElement("textarea"); inp.value = cur !== undefined ? JSON.stringify(cur, null, 1) : "";
+        inp.placeholder = spec.kind === "action_list" ? '[{"type":"hotkey","keys":"ctrl+c"}]' : "{}";
+      } else {
+        inp = document.createElement("input"); inp.type = spec.kind === "int" ? "number" : "text"; inp.value = cur ?? "";
+      }
+      inp.dataset.p = p; inp.dataset.k = spec.kind;
+      fields.append(l, inp);
+    }
+  }
+  sel.onchange = () => build({});
+  build(value);
+  box.getValue = () => {
+    const t = sel.value; if (!t) return null;
+    const out = {type: t};
+    for (const inp of fields.querySelectorAll("[data-p]")) {
+      const k = inp.dataset.k, p = inp.dataset.p;
+      let v;
+      if (k === "bool") v = inp.checked || undefined;
+      else if (k === "int") v = inp.value === "" ? undefined : Number(inp.value);
+      else if (k === "json" || k === "action_list") v = inp.value.trim() ? JSON.parse(inp.value) : undefined;
+      else v = inp.value === "" ? undefined : inp.value;
+      if (v !== undefined) out[p] = v;
+    }
+    return out;
+  };
+}
+function widgetEditor(box, value) {
+  box.innerHTML = "";
+  const sel = document.createElement("select");
+  sel.innerHTML = `<option value="">none</option>` + Object.keys(schema.widgets).map(t => `<option>${t}</option>`).join("");
+  sel.value = value?.type || "";
+  const fields = document.createElement("div");
+  box.append(sel, fields);
+  const build = v => {
+    fields.innerHTML = "";
+    const t = sel.value; if (!t) return;
+    for (const [p, spec] of Object.entries(schema.widgets[t].params)) {
+      const l = document.createElement("label"); l.textContent = `${p}: ${spec.desc}`;
+      const i = document.createElement("input"); i.dataset.p = p; i.value = v?.[p] ?? "";
+      fields.append(l, i);
+    }
+  };
+  sel.onchange = () => { build({}); livePreview(); };
+  build(value);
+  box.getValue = () => {
+    if (!sel.value) return null;
+    const o = {type: sel.value};
+    fields.querySelectorAll("[data-p]").forEach(i => { if (i.value) o[i.dataset.p] = i.value; });
+    return o;
+  };
+}
+
+// ---------------- rendering ----------------
+async function loadAll() {
+  [schema, settings, state] = await Promise.all([api("/schema"), api("/settings"), api("/state")]);
+  await loadScenes();
+  $("#emojiPick").innerHTML = EMOJI.map(e => `<span>${e}</span>`).join("");
+  $("#emojiPick").onclick = e => { if (e.target.tagName === "SPAN") { $("#fIcon").value = e.target.textContent; livePreview(); } };
+  await loadImages();
+  pollState();
+  setInterval(pollState, 1500);
+}
+async function loadScenes() {
+  scenes = (await api("/scenes")).scenes;
+  if (!sel || !scenes.find(s => s.id === sel)) sel = state.current || scenes[0]?.id;
+  renderSceneList();
+  renderBases();
+  if (sel) await selectScene(sel, true);
+}
+async function loadImages() {
+  const imgs = (await api("/images")).images;
+  $("#imgPick").innerHTML = `<option value="">images</option>` + imgs.map(i => `<option>${i}</option>`).join("");
+}
+function renderSceneList() {
+  $("#scenes").innerHTML = scenes.map(s => {
+    const tags = [];
+    if (s.id === state.current) tags.push(`<span class="tag live">● live</span>`);
+    if (settings.base_scenes?.includes(s.id)) tags.push(`<span class="tag">bg</span>`);
+    if (s.apps.length) tags.push(`<span class="tag" title="${s.apps.join(", ")}">app</span>`);
+    return `<div class="scene ${s.id === sel ? "sel" : ""}" data-id="${s.id}"><span class="nm">${esc(s.name)}</span>${tags.join("")}</div>`;
+  }).join("");
+  document.querySelectorAll(".scene").forEach(e => e.onclick = () => selectScene(e.dataset.id));
+}
+function renderBases() {
+  const bs = settings.base_scenes || [];
+  $("#bases").innerHTML = bs.map((b, i) => `<span class="chip">${i + 1}. ${esc(b)} <b data-i="${i}" data-m="-1">↑</b><b data-i="${i}" data-m="x">✕</b></span>`).join("") || `<span class="muted">none</span>`;
+  $("#bases").onclick = async e => {
+    const i = +e.target.dataset.i, m = e.target.dataset.m; if (!m) return;
+    const arr = [...bs];
+    if (m === "x") arr.splice(i, 1); else if (i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+    settings = await api("/settings", {method: "PATCH", body: {base_scenes: arr}}); renderBases(); renderSceneList();
+  };
+  const opts = scenes.map(s => `<option value="${s.id}">${esc(s.name)}</option>`).join("");
+  $("#baseAdd").innerHTML = opts;
+  $("#homeSel").innerHTML = opts; $("#homeSel").value = settings.home_scene;
+}
+async function selectScene(id, keepKey = false) {
+  sel = id;
+  scene = await api("/scenes/" + id);
+  $("#sName").value = scene.name || ""; $("#sDesc").value = scene.description || "";
+  renderSceneList(); renderGrid(); renderApps(); renderRaw();
+  if (!keepKey || !selKey) selectKey(null);
+  else selectKey(selKey);
+}
+function renderGrid() {
+  ver = Date.now();
+  $("#grid").innerHTML = POS.map(p => `<div class="key ${p === selKey ? "sel" : ""}" draggable="true" data-p="${p}"><img src="/api/scenes/${sel}/keys/${p}.png?v=${ver}"><span class="pos">${p}</span></div>`).join("");
+  const aux = scene.aux || {};
+  $("#aux").innerHTML = ["left", "middle", "right"].map(n => {
+    const d = aux[n] || settings.aux?.[n] || {};
+    return `<div class="auxb ${selKey === "aux:" + n ? "sel" : ""}" data-p="aux:${n}">${esc(d.label || n)}${aux[n] ? " *" : ""}</div>`;
+  }).join("");
+  document.querySelectorAll(".key,.auxb").forEach(e => e.onclick = () => selectKey(e.dataset.p));
+  document.querySelectorAll(".key").forEach(e => {
+    e.ondragstart = ev => ev.dataTransfer.setData("text", e.dataset.p);
+    e.ondragover = ev => { ev.preventDefault(); e.classList.add("drop"); };
+    e.ondragleave = () => e.classList.remove("drop");
+    e.ondrop = async ev => {
+      ev.preventDefault(); e.classList.remove("drop");
+      const a = ev.dataTransfer.getData("text"), b = e.dataset.p; if (a === b) return;
+      await api(`/scenes/${sel}/swap?a=${a}&b=${b}`, {method: "POST"});
+      await selectScene(sel, true);
+    };
+  });
+}
+function renderApps() {
+  $("#apps").innerHTML = (scene.apps || []).map(a => `<span class="chip">${esc(a)} <b data-a="${a}">✕</b></span>`).join("") || `<span class="muted">not bound to any app</span>`;
+  $("#apps").onclick = async e => { if (!e.target.dataset.a) return; scene.apps = scene.apps.filter(x => x !== e.target.dataset.a); await saveScene(); };
+}
+async function refreshAppPickers() {
+  const [rec, run] = await Promise.all([api("/apps/recent"), api("/apps/running")]);
+  const recent = rec.recent.map(a => a.exe);
+  const all = [...new Set([...recent, ...run.apps.map(a => a.exe)])];
+  const keep = $("#appAdd").value;
+  $("#appAdd").innerHTML = all.map(a => `<option>${a}</option>`).join(""); if (keep) $("#appAdd").value = keep;
+  const paths = {}; rec.recent.forEach(a => paths[a.exe] = a.path); run.apps.forEach(a => paths[a.exe] ??= a.path);
+  const k2 = $("#exePick").value;
+  $("#exePick").innerHTML = `<option value="">app icon</option>` + Object.entries(paths).filter(([, p]) => p).map(([e, p]) => `<option value="exe:${esc(p)}">${esc(e)}</option>`).join("");
+  $("#exePick").value = k2;
+}
+function renderRaw() {
+  $("#rawJson").value = tab === "json" ? JSON.stringify({...scene, id: undefined}, null, 2) : JSON.stringify(settings, null, 2);
+  $("#rawMsg").textContent = tab === "json" ? `data/scenes/${sel}.json` : "data/settings.json";
+}
+
+// ---------------- key editor ----------------
+function selectKey(p) {
+  selKey = p;
+  document.querySelectorAll(".key,.auxb").forEach(e => e.classList.toggle("sel", e.dataset.p === p));
+  const isAux = p?.startsWith("aux:");
+  $("#keyFields").style.display = isAux ? "none" : "";
+  $("#edTitle").textContent = !p ? "Key" : isAux ? `Bottom button: ${p.slice(4)}` : `Key ${p}`;
+  if (!p) { $("#edPosInfo").textContent = "Select a key"; $("#edPrev").src = ""; actionEditor($("#actBox"), null); actionEditor($("#holdBox"), null); widgetEditor($("#widgetBox"), null); return; }
+  if (isAux) {
+    const n = p.slice(4), d = scene.aux?.[n] || settings.aux?.[n] || {};
+    $("#edPosInfo").innerHTML = (scene.aux?.[n] ? "Overridden for this scene." : "Global default (settings). Saving creates a per-scene override.") + `<br>Label: <input id="auxLabel" value="${esc(d.label || "")}">`;
+    $("#edPrev").src = "";
+    actionEditor($("#actBox"), d.press); actionEditor($("#holdBox"), d.hold);
+    return;
+  }
+  const k = scene.keys[p] || {};
+  $("#fLabel").value = (k.label || "").replace(/\n/g, "\\n");
+  $("#fIcon").value = k.icon || ""; $("#fImage").value = k.image || "";
+  $("#fBg").value = norm(k.bg, "#000000"); $("#fFg").value = norm(k.fg, "#ffffff");
+  $("#fFont").value = k.font_size || ""; $("#fLabelPos").value = k.label_pos || "bottom";
+  $("#edPosInfo").textContent = scene.keys[p] ? "" : "Empty key";
+  actionEditor($("#actBox"), k.action); actionEditor($("#holdBox"), k.hold_action); widgetEditor($("#widgetBox"), k.widget);
+  livePreview();
+}
+function readKey() {
+  const k = {...(scene.keys[selKey] || {})};
+  const set = (f, v) => { if (v === "" || v == null) delete k[f]; else k[f] = v; };
+  set("label", $("#fLabel").value.replace(/\\n/g, "\n"));
+  set("icon", $("#fIcon").value.trim()); set("image", $("#fImage").value.trim());
+  set("bg", $("#fBg").value === "#000000" && !k.bg ? "" : $("#fBg").value);
+  set("fg", $("#fFg").value === "#ffffff" && !k.fg ? "" : $("#fFg").value);
+  set("font_size", $("#fFont").value ? +$("#fFont").value : "");
+  set("label_pos", $("#fLabelPos").value === "bottom" ? "" : $("#fLabelPos").value);
+  set("action", $("#actBox").getValue()); set("hold_action", $("#holdBox").getValue());
+  set("widget", $("#widgetBox").getValue());
+  return k;
+}
+let lpT;
+function livePreview() {
+  clearTimeout(lpT);
+  lpT = setTimeout(async () => {
+    if (!selKey || selKey.startsWith("aux:")) return;
+    try {
+      const r = await fetch("/api/render.png", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(readKey())});
+      $("#edPrev").src = URL.createObjectURL(await r.blob());
+    } catch {}
+  }, 150);
+}
+async function saveScene() {
+  scene = await api("/scenes/" + sel, {method: "PUT", body: {...scene, id: undefined}});
+  await loadScenes(); toast("Saved");
+}
+
+// ---------------- state polling ----------------
+async function pollState() {
+  try { state = await api("/state"); } catch { $("#conn").className = "pill bad"; $("#conn").textContent = "service offline"; return; }
+  $("#conn").className = "pill " + (state.connected ? "ok" : "bad");
+  $("#conn").textContent = state.connected ? "● M18 connected" : "○ " + (state.device_error || "disconnected");
+  $("#cur").textContent = state.current + (state.app_scene && state.root === state.app_scene ? " (app)" : "");
+  $("#fg").textContent = state.foreground || "–";
+  $("#auto").checked = state.auto_switch;
+  if (document.activeElement !== $("#bright")) $("#bright").value = state.brightness;
+  if (document.activeElement !== $("#ledBright")) $("#ledBright").value = state.led_brightness ?? 0;
+  if (document.activeElement !== $("#ledColor") && /^#[0-9a-f]{6}$/i.test(state.led_color || "")) $("#ledColor").value = state.led_color;
+  const live = document.querySelector(".scene .live")?.closest(".scene")?.dataset.id;
+  if (live !== state.current) renderSceneList();
+  if (Object.keys(state.store_errors || {}).length) toast("JSON error: " + JSON.stringify(state.store_errors).slice(0, 180));
+  refreshAppPickers();
+}
+function esc(s) { return String(s ?? "").replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c])); }
+function norm(c, d) { return /^#[0-9a-f]{6}$/i.test(c || "") ? c : d; }
+
+// ---------------- wiring ----------------
+["#fLabel", "#fIcon", "#fImage", "#fBg", "#fFg", "#fFont", "#fLabelPos"].forEach(s => $(s).addEventListener("input", livePreview));
+$("#imgPick").onchange = e => { if (e.target.value) { $("#fIcon").value = e.target.value; livePreview(); } };
+$("#exePick").onchange = e => { if (e.target.value) { $("#fIcon").value = e.target.value; livePreview(); } };
+$("#upload").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const data = await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(fr.result); fr.readAsDataURL(f); });
+  const res = await api("/images", {method: "POST", body: {name: f.name.replace(/[^\w.-]/g, "_"), data_base64: data}});
+  await loadImages(); $("#fIcon").value = res.name; livePreview(); toast("Uploaded " + res.name);
+};
+$("#btnSaveKey").onclick = async () => {
+  if (!selKey) return;
+  try {
+    if (selKey.startsWith("aux:")) {
+      const n = selKey.slice(4);
+      scene.aux = {...(scene.aux || {}), [n]: {label: $("#auxLabel").value, press: $("#actBox").getValue(), hold: $("#holdBox").getValue() || undefined}};
+      await saveScene();
+    } else {
+      await api(`/scenes/${sel}/keys/${selKey}`, {method: "PUT", body: readKey()});
+      await selectScene(sel, true); toast("Key saved");
+    }
+  } catch (e) { toast("Invalid: " + e.message); }
+};
+$("#btnClear").onclick = async () => {
+  if (!selKey) return;
+  if (selKey.startsWith("aux:")) { if (scene.aux) delete scene.aux[selKey.slice(4)]; await saveScene(); return; }
+  await api(`/scenes/${sel}/keys/${selKey}`, {method: "DELETE"}); await selectScene(sel, true);
+};
+$("#btnTest").onclick = async () => { const a = $("#actBox").getValue(); if (a) { await api("/run", {method: "POST", body: a}); toast("Ran " + a.type); } };
+$("#btnShow").onclick = async () => { await api("/show/" + sel, {method: "POST"}); pollState(); };
+$("#btnBase").onclick = async () => {
+  if (!(settings.base_scenes || []).includes(sel)) settings = await api("/settings", {method: "PATCH", body: {base_scenes: [...settings.base_scenes, sel]}});
+  await api("/base/" + sel, {method: "POST"}); renderBases(); pollState();
+};
+$("#btnDel").onclick = async () => { if (confirm(`Delete scene "${sel}"? (file is removed)`)) { await api("/scenes/" + sel, {method: "DELETE"}); sel = null; await loadScenes(); } };
+$("#btnNew").onclick = async () => {
+  const id = prompt("New scene id (lowercase, e.g. obs-stream):"); if (!id) return;
+  await api("/scenes/" + id, {method: "PUT", body: {name: id, keys: {r2c0: {icon: "⬅️", label: "Back", action: {type: "back"}}}}});
+  sel = id; await loadScenes();
+};
+$("#btnDup").onclick = async () => {
+  const id = prompt("Copy to new id:", sel + "-copy"); if (!id) return;
+  await api("/scenes/" + id, {method: "PUT", body: {...scene, id: undefined, name: scene.name + " copy", apps: []}});
+  sel = id; await loadScenes();
+};
+$("#sName").onchange = () => { scene.name = $("#sName").value; saveScene(); };
+$("#sDesc").onchange = () => { scene.description = $("#sDesc").value; saveScene(); };
+$("#appAddBtn").onclick = async () => {
+  const a = ($("#appType").value.trim() || $("#appAdd").value).toLowerCase(); if (!a) return;
+  scene.apps = [...new Set([...(scene.apps || []), a])]; $("#appType").value = ""; await saveScene();
+};
+$("#baseAddBtn").onclick = async () => {
+  const v = $("#baseAdd").value; if (!v || settings.base_scenes.includes(v)) return;
+  settings = await api("/settings", {method: "PATCH", body: {base_scenes: [...settings.base_scenes, v]}}); renderBases(); renderSceneList();
+};
+$("#homeSel").onchange = async () => { settings = await api("/settings", {method: "PATCH", body: {home_scene: $("#homeSel").value}}); };
+$("#auto").onchange = async () => { await api("/auto/" + $("#auto").checked, {method: "POST"}); };
+$("#bright").onchange = async () => { await api("/brightness/" + $("#bright").value, {method: "POST"}); };
+$("#ledBright").onchange = async () => { await api("/led/brightness/" + $("#ledBright").value, {method: "POST"}); };
+$("#ledColor").onchange = async () => { await api("/led/color", {method: "POST", body: {color: $("#ledColor").value}}); toast("LED colour set (scenes with their own led_color override it)"); };
+$("#btnBack").onclick = () => api("/back", {method: "POST"}).then(pollState);
+$("#btnHome").onclick = () => api("/home", {method: "POST"}).then(pollState);
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  tab = b.dataset.tab; document.querySelectorAll(".tabs button").forEach(x => x.classList.toggle("on", x === b)); renderRaw();
+});
+$("#rawSave").onclick = async () => {
+  let obj; try { obj = JSON.parse($("#rawJson").value); } catch (e) { return toast("Invalid JSON: " + e.message); }
+  if (tab === "json") { scene = obj; await saveScene(); }
+  else { await api("/settings", {method: "PATCH", body: obj}); settings = await api("/settings"); renderBases(); toast("Settings saved"); }
+};
+loadAll();
+</script>
+</body>
+</html>

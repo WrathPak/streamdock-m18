@@ -1,0 +1,1149 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>M18 Deck</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><rect x='1' y='2' width='14' height='12' rx='3' fill='%23111'/><g fill='%23fff'><rect x='3' y='4' width='2.6' height='2.6' rx='.6'/><rect x='6.7' y='4' width='2.6' height='2.6' rx='.6'/><rect x='10.4' y='4' width='2.6' height='2.6' rx='.6'/><rect x='3' y='8' width='2.6' height='2.6' rx='.6'/><rect x='6.7' y='8' width='2.6' height='2.6' rx='.6'/></g><rect x='10.4' y='8' width='2.6' height='2.6' rx='.6' fill='%234ade80'/></svg>">
+<style>
+:root{color-scheme:dark;--bg:#17191d;--panel:#1f2227;--raise:#2a2e35;--hover:#343942;--line:#363b44;--text:#f2f3f5;--dim:#a3a9b4;--focus:#7cc4ff;--good:#4ade80;--warn:#fbbf24;--bad:#ff8b8b}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;display:grid;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 392px;overflow:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,p{margin:0}
+.i{font-family:"Segoe Fluent Icons","Segoe MDL2 Assets";font-weight:400;font-style:normal;line-height:1}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+button{border:0;background:var(--raise);border-radius:8px;padding:8px 14px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;justify-content:center;white-space:nowrap}
+button:hover{background:var(--hover)}
+button:disabled{opacity:.35;cursor:default}
+button.main{background:var(--text);color:#111;font-weight:600}
+button.main:hover{background:#fff}
+button.quiet{background:none}
+button.quiet:hover{background:var(--raise)}
+button.link{background:none;padding:0;color:var(--focus);white-space:normal;text-align:left}
+button.link:hover{text-decoration:underline}
+input:not([type=range]):not([type=checkbox]):not([type=color]),select,textarea{background:#131518;border:1px solid var(--line);border-radius:8px;padding:8px 11px;width:100%;resize:none}
+input[type=range]{accent-color:var(--text)}
+input[type=checkbox]{accent-color:var(--good);width:18px;height:18px;flex:none;margin:0}
+
+/* top bar */
+header{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:10px 18px;border-bottom:1px solid var(--line)}
+header h1{font-size:16px;font-weight:650}
+#status{display:flex;align-items:center;gap:7px;color:var(--dim);font-size:14px}
+#status::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--bad)}
+#status.ok::before{background:var(--good)}
+.sp{flex:1}
+
+/* screens, as small decks in the order the buttons step through them */
+nav{grid-column:1/-1;border-bottom:1px solid var(--line);display:flex;min-width:0}
+#strip{flex:1;min-width:0;overflow-x:auto;display:flex;gap:0;padding:10px 6px 12px 18px;scrollbar-width:thin}
+#strip section{flex:none;padding-right:18px;margin-right:18px;border-right:1px solid var(--line)}
+#strip section:last-child{border:0;margin:0}
+nav h2{font-size:13.5px;font-weight:600;white-space:nowrap;margin-bottom:8px}
+nav h2 small{font-size:13px;font-weight:400;color:var(--dim);margin-left:8px}
+nav h2 .sw1{display:inline-flex;gap:6px;align-items:center;margin-left:10px;font-size:13px;font-weight:400;color:var(--dim);cursor:pointer;vertical-align:top}
+nav h2 .sw1 input{width:15px;height:15px}
+.cardrow{display:flex;gap:10px}
+.scr{position:relative;width:112px;flex:none}
+.scr .go{display:block;width:100%;padding:0;background:none;white-space:normal;text-align:center;border-radius:12px}
+.mini{display:block;background:linear-gradient(#26282c,#191b1e);border-radius:11px;padding:7px 9px 6px;box-shadow:inset 0 0 0 1px #3d4148}
+.mini img{display:block;width:100%;aspect-ratio:368/224;border-radius:3px;background:#101216;pointer-events:none}
+.mini .btns{display:flex;justify-content:center;align-items:center;gap:7px;margin-top:5px}
+.mini .btns b{width:6px;height:6px;border-radius:50%;background:#0c0d0f;box-shadow:0 0 0 1px #3d4148}
+.mini .btns u{width:15px;height:2px;border-radius:2px;background:var(--led)}
+.scr:hover .mini{box-shadow:inset 0 0 0 1px #6b7280}
+.scr.on .mini{box-shadow:0 0 0 2px var(--text)}
+.scr .nm{display:block;font-size:13.5px;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scr.on .nm{font-weight:600}
+.scr .nm .i{font-size:12px;margin-right:4px}
+.scr .why{display:block;font-size:12.5px;color:var(--dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scr .mv{position:absolute;top:25px;padding:7px 5px;border-radius:7px;font-size:12px;background:var(--text);color:#111;opacity:0}
+.scr .mv:hover{background:#fff}
+.scr .mv.l{left:-7px}.scr .mv.r{right:-7px}
+.scr:hover .mv,.scr.on .mv,.scr .mv:focus-visible{opacity:1}
+.scr.before::before,.scr.after::before{content:"";position:absolute;top:0;height:78px;width:3px;border-radius:3px;background:var(--good);left:-7px}
+.scr.after::before{left:auto;right:-7px}
+.cell{position:relative}
+.cell .key{width:100%;display:block}
+.into{position:absolute;left:-5px;top:calc(100% + 5px);width:calc(100% + 10px);height:18px;padding:0 2px;border-radius:6px;background:#24445c;color:#c6e8ff;font-size:11px;line-height:18px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.into:hover{background:var(--focus);color:#0b1620}
+#aux .btn{position:relative;display:grid;justify-items:center;width:100%}
+#add{align-self:center;margin:0 18px 0 12px;flex:none}
+
+/* deck */
+main{overflow:auto;padding:16px 28px 22px;--w:clamp(420px,calc((100vh - 470px)*1.2),700px);display:flex;flex-direction:column;align-items:center;gap:16px}
+.head{width:100%;max-width:var(--w);display:flex;align-items:center;gap:8px}
+.head input{font-size:22px;font-weight:650;background:none!important;border-color:transparent!important;padding:4px 8px!important;margin-left:-8px}
+.head input:hover{border-color:var(--line)!important}
+#auto{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:center}
+#auto{align-self:flex-start;margin:-12px auto 0;width:100%;max-width:var(--w);color:var(--dim);font-size:14px}
+#ctl{width:100%;max-width:var(--w);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;justify-content:space-between;font-size:14px;color:var(--dim)}
+#ctl label,#ctl .grp{display:flex;gap:8px;align-items:center}
+#ctl input{width:110px}
+#ctl button{padding:5px 11px;color:var(--text)}
+#ctl u{width:16px;height:16px;border-radius:50%;background:var(--led);box-shadow:inset 0 0 0 1px #fff3}
+#menu.pop{padding:14px;width:268px}
+#menu.pop .sw,#menu.pop .chips{margin:0 0 12px}
+#menu.pop .chips button,#menu.pop .sw button{display:block;width:auto;background:var(--hover);padding:5px 11px}
+#menu.pop .chips button.on{background:var(--text)}
+#menu.pop .sw button{width:30px;padding:0}
+#menu.pop p{margin-top:10px}
+#menu.pop input[type=color]{width:44px;height:30px;padding:2px;border:0;background:none}
+#deck{width:100%;max-width:var(--w);flex:none}
+#body{background:linear-gradient(170deg,#303338,#212327 30%,#191b1e);border-radius:7.5%/8.7%;padding:4% 11.5% 8.5%;box-shadow:inset 0 0 0 1px #4a4e56,inset 0 2px 3px #fff2,inset 0 -6px 10px #0007,0 22px 44px -18px #000}
+#mark{text-align:center;color:#6d7159;font:italic 700 15px/1 "Segoe UI",sans-serif;letter-spacing:.12em;margin-bottom:4.5%;user-select:none}
+#grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3.2%;row-gap:29px}
+.key{aspect-ratio:1;border-radius:11px;background:#000;padding:4px;overflow:hidden;position:relative;box-shadow:0 0 0 1px #000,0 0 0 2px #43474f,inset 0 0 0 1px #2a2d33;cursor:pointer}
+.key:hover{box-shadow:0 0 0 2px #59606c;background:#000}
+.key.on{box-shadow:0 0 0 3px var(--text)}
+.key.over{box-shadow:0 0 0 3px var(--good)}
+.key img{width:100%;height:100%;display:block;pointer-events:none}
+.key.empty img{display:none}
+.key.empty::after{content:"\E710";font-family:"Segoe Fluent Icons","Segoe MDL2 Assets";color:#4b515c;font-size:20px;position:absolute;inset:0;display:grid;place-items:center}
+.key.empty:hover::after,.key.empty.on::after{color:#c3c8d0}
+#aux{display:grid;grid-template-columns:15.5% 1fr 1fr 1fr 15.5%;align-items:center;justify-items:center;margin-top:9%}
+#aux .bar{width:100%;height:21px;padding:8px 0;background:none;border-radius:6px;box-shadow:none;aspect-ratio:auto}
+#aux .bar:hover{background:#ffffff14}
+#aux .bar::before{content:"";display:block;width:100%;height:5px;border-radius:5px;background:var(--led);box-shadow:0 0 12px var(--led)}
+#aux button{width:min(56px,58%);height:auto;aspect-ratio:1;border-radius:50%;padding:0;background:radial-gradient(circle at 50% 65%,#34373d,#1a1c1f 70%);box-shadow:0 0 0 3px #0c0d0f,0 0 0 4px #4a4e56,0 4px 8px #0009;color:#9aa0ab;font-size:15px}
+#aux button:hover{color:#fff;background:radial-gradient(circle at 50% 65%,#454952,#23262a 70%)}
+#aux button:active{transform:translateY(1px)}
+#goes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:0 20%;margin-top:8px;font-size:14px;text-align:center;align-items:start}
+#goes button{background:none;display:block;padding:4px;white-space:normal;line-height:1.35}
+#goes button:hover b{text-decoration:underline}
+#goes span{display:block;color:var(--dim);font-size:13px}
+#goes b{font-weight:600}
+#goes .page{padding:4px 0}
+#goes .page b{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top;background:#24445c;color:#c6e8ff;border-radius:6px;padding:1px 9px;margin-top:2px}
+#goes .page:hover b{background:var(--focus);color:#0b1620;text-decoration:none}
+#goesnote{margin:8px auto 0;text-align:center}
+.live{background:#1c2f3d;border-radius:10px;padding:10px 12px;margin-top:12px;font-size:14px;line-height:1.45}
+.live b{display:block;font-weight:600;margin-bottom:2px}
+.jump{display:grid;gap:8px;margin-top:10px}.jump button{width:100%}
+.tools{width:100%;max-width:var(--w);display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--dim);font-size:14px}
+#banner{width:100%;max-width:var(--w);background:#3a2c10;color:#ffe2a3;border-radius:10px;padding:11px 14px;display:flex;gap:12px;align-items:center}
+#banner span{flex:1}
+#banner button{background:#5a4417}
+
+/* right panel */
+aside{border-left:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+aside .pad{padding:16px 18px}
+aside .scroll{overflow:auto;flex:1;padding:2px 18px 20px}
+aside h2{font-size:16px;font-weight:650}
+aside h3{font-size:13px;font-weight:600;color:var(--dim);margin:18px 0 8px}
+.dim{color:var(--dim)} .small{font-size:13.5px}
+.search{position:relative}
+.search .i{position:absolute;left:12px;top:12px;color:var(--dim);font-size:15px}
+.search input{padding-left:36px!important}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chips button{padding:5px 11px;border-radius:99px;font-size:13.5px}
+.chips button.on{background:var(--text);color:#111}
+.list{display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+.list.own{grid-template-columns:1fr 1fr;gap:6px}
+.own .item{background:var(--raise);padding:7px;gap:9px;font-size:14px}
+.own .item:hover{background:var(--hover)}
+.own .item .nm{white-space:normal;line-height:1.25}
+.own .item .pic{width:30px;height:30px}
+.item{justify-content:flex-start;background:none;padding:6px 8px;width:100%;gap:12px;text-align:left}
+.item:hover{background:var(--raise)}
+.item .pic{width:36px;height:36px;border-radius:8px;background:#000;display:grid;place-items:center;overflow:hidden;flex:none}
+.item .pic img{width:24px;height:24px;object-fit:contain}
+.item .pic img.full{width:100%;height:100%;object-fit:cover}
+.item .nm{overflow:hidden;text-overflow:ellipsis;flex:1}
+.row{display:flex;gap:10px;align-items:center}
+.row.wrap{flex-wrap:wrap}
+.top{align-items:flex-start}
+.prev{width:92px;height:92px;border-radius:14px;box-shadow:0 0 0 1px #33373e;flex:none;background:#000}
+.does{background:var(--raise);border-radius:10px;padding:10px 12px;display:grid;gap:10px;margin-top:12px}
+.does .row>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.does b{font-weight:600;color:var(--dim);display:block;font-size:13px}
+.does button{background:var(--hover);padding:5px 11px}
+.sw{display:flex;flex-wrap:wrap;gap:8px}
+.sw button{width:30px;height:30px;border-radius:50%;padding:0;box-shadow:inset 0 0 0 1px #fff3}
+.sw button.on{outline:2px solid var(--text);outline-offset:2px}
+.icons{display:grid;grid-template-columns:repeat(8,1fr);gap:4px;margin-top:8px;max-height:196px;overflow:auto}
+.icons button{padding:0;aspect-ratio:1;font-size:19px;background:none}
+.icons button:hover,.icons button.on{background:var(--hover)}
+.rec{width:100%;min-height:58px;background:#131518;border:1px solid var(--line);flex-wrap:wrap}
+.rec.live{border-color:var(--good);box-shadow:0 0 0 1px var(--good)}
+kbd{font:600 14px "Segoe UI Variable Text","Segoe UI",sans-serif;background:var(--hover);border-radius:6px;padding:4px 9px;box-shadow:inset 0 -2px 0 #0005}
+.line{display:flex;align-items:center}
+.line .item{min-width:0}
+.line .del{padding:8px;color:var(--dim)}
+.item .nm small{display:block;color:var(--dim);font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
+details{margin-top:22px;border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font-weight:600;padding:4px 0}
+.form{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.form label>span{display:block;font-size:13.5px;color:var(--dim);margin-bottom:3px}
+.form label.tick{display:flex;gap:10px;align-items:center}
+.form label.tick>span{margin:0}
+.step{border:1px solid var(--line);border-radius:10px;padding:10px;display:grid;gap:10px}
+.step .bar{display:flex;align-items:center;gap:4px}
+.step .bar b{flex:1;font-weight:600;font-size:13.5px}
+.step .bar button{padding:5px 8px}
+.bad{border-color:var(--bad)!important}
+.foot{border-top:1px solid var(--line);padding:12px 18px;display:flex;flex-wrap:wrap;gap:8px}
+
+/* dialogs */
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:0;width:min(880px,94vw);max-height:88vh;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}
+dialog.slim{width:min(500px,94vw)}
+dialog::backdrop{background:#000a}
+dialog>.pad{padding:18px 22px;display:flex;align-items:center;gap:12px}
+dialog h2{font-size:19px;font-weight:650;flex:1}
+dialog .body{overflow:auto;padding:0 22px 24px}
+dialog h3{font-size:15px;font-weight:600;margin:20px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:12px}
+.card{flex-direction:column;align-items:stretch;padding:10px;gap:8px;text-align:left;white-space:normal;justify-content:flex-start}
+.card img{width:100%;border-radius:8px;display:block}
+.card b{font-weight:600;display:block}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(236px,1fr));gap:4px}
+.on-deck{display:block;font-size:12.5px;color:var(--good)}
+.tiles .tag{font-size:12.5px;color:var(--good)}
+.set{display:flex;align-items:center;gap:14px;padding:12px 0;border-bottom:1px solid var(--line)}
+.set:last-child{border:0}
+.set>div:first-child{flex:1}
+.set select{width:auto}
+#menu{position:fixed;background:var(--raise);border:1px solid var(--line);border-radius:10px;padding:5px;display:none;z-index:9;box-shadow:0 10px 30px #0008}
+#menu button{display:flex;width:100%;justify-content:flex-start;background:none;padding:7px 14px}
+#menu button:hover{background:var(--hover)}
+#toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--text);color:#111;border-radius:10px;padding:9px 16px;opacity:0;transition:.18s;pointer-events:none;display:flex;gap:14px;align-items:center;z-index:20}
+#toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+#toast button{background:#0001;color:#111;font-weight:600;padding:3px 10px}
+@media(max-width:1120px){body{grid-template-columns:minmax(0,1fr) 340px}main{padding:14px 16px}#ctl input{width:64px}}
+@media(max-width:820px){body{grid-template:auto auto auto auto/minmax(0,1fr);overflow:auto;height:auto}main{--w:700px}aside{border:0;min-height:70vh}header{flex-wrap:wrap}}
+@media(max-height:800px){.scr{width:92px}.scr .mv{top:18px}.scr.before::before,.scr.after::before{height:66px}#strip{padding-top:7px;padding-bottom:7px}nav h2{margin-bottom:5px}main{padding-top:8px;gap:12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <h1>M18 Deck</h1>
+  <span id="status" role="status">Connecting…</span>
+  <span class="sp"></span>
+  <button class="quiet" id="undo" title="Undo (Ctrl+Z)" aria-label="Undo" disabled><span class="i">&#xE7A7;</span></button>
+  <button class="quiet" id="redo" title="Redo (Ctrl+Y)" aria-label="Redo" disabled><span class="i">&#xE7A6;</span></button>
+  <button class="quiet" id="settings"><span class="i">&#xE713;</span>Settings</button>
+</header>
+<nav aria-label="Screens"><div id="strip"></div><button id="add" class="main"><span class="i">&#xE710;</span>Add a screen</button></nav>
+<main>
+  <div id="banner" hidden></div>
+  <div class="head">
+    <input id="name" aria-label="Screen name" title="Click to rename" maxlength="40" spellcheck="false">
+    <button class="quiet" id="more" aria-label="Screen menu" title="Rename, move, share, delete"><span class="i">&#xE712;</span></button>
+  </div>
+  <div id="auto"></div>
+  <div id="ctl">
+    <label title="Brightness of the keys"><span class="i">&#xE706;</span>Screens<input type="range" id="bright" min="5" max="100" aria-label="Screen brightness"></label>
+    <span class="grp"><label title="Brightness of the light strip"><span class="i">&#xE781;</span>Light strip<input type="range" id="ledbright" min="0" max="100" aria-label="Light strip brightness"></label>
+    <button id="ledcolor" title="Light strip color"><u></u>Color</button></span>
+  </div>
+  <div id="deck"><div id="body"><div id="mark" aria-hidden="true">M18</div><div id="grid"></div><div id="aux"></div></div><div id="goes"></div><p id="goesnote" class="dim small"></p></div>
+  <div class="tools" id="pickrow" hidden>
+    <label class="row"><input type="checkbox" id="pick"> Pressing a key on the deck selects it here</label>
+  </div>
+  <div class="tools"><span>Color all keys</span><div class="sw" id="recolor"></div>
+  </div>
+</main>
+<aside id="side"></aside>
+<dialog id="dlg"></dialog>
+<div id="menu" role="menu"></div>
+<div id="toast" role="status"></div>
+<input type="file" id="file" hidden>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const POS = [0,1,2].flatMap(r => [0,1,2,3,4].map(c => `r${r}c${c}`));
+const BGS = ["#000000","#1e293b","#0f3d3a","#14351f","#4a3510","#4a1717","#3b1a3a","#2e1f4f"];
+const clone = o => o == null ? o : JSON.parse(JSON.stringify(o));
+const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+let lib, pc = null, scenes = [], state = {}, settings = {}, info = {};
+let sid = null, scene = null, sel = null, slot = "action", view = "library";
+let mainIds = [], mine = [], ha = null, haError = "", moreOpen = false;
+let query = "", cat = "all", clip = null, recording = null, epoch = 0, freshShortcut = false;
+const undoS = [], redoS = [];
+
+// ---------- helpers ----------
+function h(tag, props, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k.startsWith("on")) e[k.toLowerCase()] = v;
+    else if (k === "class") e.className = v;
+    else if (k === "style") e.style.cssText = v;
+    else if (k in e && k !== "list") e[k] = v;
+    else e.setAttribute(k, v === true ? "" : v);
+  }
+  e.append(...kids.flat().filter(k => k != null && k !== false));
+  return e;
+}
+const ic = code => h("span", {class: "i", "aria-hidden": "true"}, String.fromCodePoint(parseInt(code, 16)));
+async function api(path, body, method) {
+  const r = await fetch("/api" + path, body === undefined && !method ? {} :
+    {method: method || "POST", headers: {"Content-Type": "application/json"}, body: body === undefined ? undefined : JSON.stringify(body)});
+  if (!r.ok) {
+    let m = "That didn't work. Try again."; try { const d = (await r.json()).detail; if (typeof d === "string" && d !== "Not Found") m = d; } catch {}
+    throw new Error(m);
+  }
+  return r.json();
+}
+const guard = fn => async (...a) => { try { return await fn(...a); } catch (e) { toast(e instanceof TypeError ? "M18 Deck isn't running. Start it from the Start menu." : e.message); } };
+function toast(text, label, fn) {
+  const t = $("#toast"); t.replaceChildren(text, label ? h("button", {onclick: () => { t.className = ""; fn(); }}, label) : "");
+  t.className = "on"; clearTimeout(t.t); t.t = setTimeout(() => t.className = "", label ? 6000 : 2600);
+}
+const typing = () => /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName) && !/^(range|checkbox)$/.test(document.activeElement.type);
+function pic(key) {
+  if (key.image) return h("span", {class: "pic"}, h("img", {class: "full", loading: "lazy", alt: "", src: "/api/easy/icon.png?src=" + encodeURIComponent(key.image)}));
+  if (key.icon?.startsWith("fluent:")) return h("span", {class: "pic"}, h("img", {loading: "lazy", alt: "", src: `/api/easy/icon.png?src=${encodeURIComponent(key.icon)}&color=${encodeURIComponent(key.icon_color || "#ffffff")}`}));
+  if (key.icon) return h("span", {class: "pic"}, h("img", {loading: "lazy", alt: "", src: "/api/easy/icon.png?src=" + encodeURIComponent(key.icon)}));
+  const w = {clock: "E823", date: "E787", weather: "E706", cpu: "E950", ram: "E950"}[key.widget?.type] || "E946";
+  return h("span", {class: "pic"}, ic(w));
+}
+
+// ---------- saving, undo ----------
+let saving = Promise.resolve();
+function put(id, data) {
+  const body = data && {...data, id: undefined};
+  saving = saving.catch(() => {}).then(() => data ? api("/scenes/" + id, body, "PUT") : api("/scenes/" + id, undefined, "DELETE"));
+  return saving;
+}
+function remember(id, before, after, tag) {
+  const last = undoS.at(-1);
+  if (tag && last?.tag === tag && last.id === id && Date.now() - last.t < 1500) { last.after = clone(after); last.t = Date.now(); }
+  else undoS.push({id, before: clone(before), after: clone(after), tag, t: Date.now()});
+  if (undoS.length > 100) undoS.shift();
+  redoS.length = 0; undoButtons();
+}
+function undoButtons() { $("#undo").disabled = !undoS.length; $("#redo").disabled = !redoS.length; }
+/** Change the current screen: saves by itself, shows on the deck right away, and can be undone. */
+const change = guard(async (fn, tag, keepPanel) => {
+  const before = clone(scene), id = sid;
+  fn(scene);
+  if (same(before, scene)) return;
+  remember(id, before, scene, tag);
+  if (!keepPanel) panel();
+  deckLayout();
+  await put(id, clone(scene));
+  bump(id); nav();
+  if (id === sid) await pictures();
+});
+const step = guard(async (from, to, field) => {
+  const e = from.pop(); if (!e) return;
+  to.push(e); undoButtons();
+  await put(e.id, e[field]); bump(e.id);
+  await loadScenes();
+  await open(e[field] ? e.id : info.home, {force: true});
+});
+const undo = () => step(undoS, redoS, "before"), redo = () => step(redoS, undoS, "after");
+const key = () => scene?.keys[sel];
+const setKey = (patch, tag, keepPanel) => change(s => {
+  const k = s.keys[sel] || (s.keys[sel] = {});
+  for (const [f, v] of Object.entries(patch)) if (v == null || v === "") delete k[f]; else k[f] = v;
+}, tag && tag + sel, keepPanel);
+
+// ---------- screens ----------
+const loadScenes = async () => { scenes = (await api("/scenes")).scenes; nav(); };
+const open = guard(async (id, {show = true, force = false} = {}) => {
+  if (!scenes.some(s => s.id === id)) id = info.home;
+  if (id === sid && !force) return;
+  epoch++;
+  scene = await api("/scenes/" + id);
+  if (id !== sid) { sel = null; view = "library"; stopRec(); }
+  sid = id;
+  nav(); deckLayout(); panel(); pictures();
+  if (show) { const s = await api("/show/" + id, undefined, "POST"); if (sid === id) { state = s; epoch++; } }
+});
+let parents = new Map(); // page id -> {id of the screen it opens from, how}
+const thumbV = {}, bump = id => { thumbV[id] = Date.now(); }, born = Date.now();
+const ledOf = c => { c = c || settings.led?.color || "#38bdf8"; return /^(off|none|black)$/i.test(c) ? "#2a2d33" : c; };
+function nav() {
+  const order = state.base_scenes || [];
+  const rank = s => { const i = order.indexOf(s.id); return i < 0 ? 999 : i; };
+  const auto = s => s.apps.length || s.games.length, byName = (a, b) => a.name.localeCompare(b.name);
+  const main = scenes.filter(s => s.rotation && !auto(s)).sort((a, b) => rank(a) - rank(b) || byName(a, b));
+  const linked = scenes.filter(auto).sort(byName), loose = scenes.filter(s => !auto(s) && !s.rotation).sort(byName);
+  const extra = settings.home_scenes || [];
+  mainIds = main.map(s => s.id);
+  const clear = e => e.currentTarget.classList.remove("before", "after");
+  const right = e => { const r = e.currentTarget.getBoundingClientRect(); return e.clientX > r.left + r.width / 2; };
+  const card = (s, i, why) => {
+    const inOrder = i != null, move = (d, c, t) => h("button", {class: "mv " + c, title: t, "aria-label": `${t}: ${s.name}`, onclick: () => shift(d, s.id)}, ic(d < 0 ? "E76B" : "E76C"));
+    return h("div", {class: "scr" + (s.id === top ? " on" : ""), "data-id": s.id, draggable: inOrder || !auto(s),
+      ondragstart: e => e.dataTransfer.setData("m18/screen", s.id),
+      ondragover: inOrder && (e => { if (!e.dataTransfer.types.includes("m18/screen")) return; e.preventDefault(); clear(e); e.currentTarget.classList.add(right(e) ? "after" : "before"); }),
+      ondragleave: clear, ondrop: inOrder && (e => { e.preventDefault(); clear(e); const from = e.dataTransfer.getData("m18/screen"); if (from) reorder(from, s.id, right(e)); })},
+      h("button", {class: "go", title: s.name, onclick: () => open(s.id), "aria-current": s.id === sid ? "true" : null},
+        h("span", {class: "mini", style: "--led:" + ledOf(s.led)}, h("img", {alt: "", src: `/api/easy/thumb/${s.id}.png?v=${thumbV[s.id] || born}`}),
+          h("span", {class: "btns"}, h("u"), h("b"), h("b"), h("b"), h("u"))),
+        h("span", {class: "nm"}, s.id === info.home && ic("E80F"), (inOrder ? i + 1 + ". " : "") + s.name),
+        why && h("span", {class: "why"}, why)),
+      inOrder && i > 0 && move(-1, "l", "Move left"), inOrder && i < main.length - 1 && move(1, "r", "Move right"));
+  };
+  // pages that open from a key or button aren't shown here: they're reached from the deck below
+  const placed = new Set(), home = scenes.find(s => s.id === info.home), queue = [...main, ...linked];
+  parents = new Map();
+  for (let p; (p = queue.shift());) for (const s of loose) if (!placed.has(s.id) && s.id !== info.home) {
+    const how = p.opens.includes(s.id) ? "Opens from a key" : p.next === s.id ? "Opens with the right button" : p === home && extra.includes(s.id) ? "Press the middle button on the home screen to get here" : "";
+    if (how) { placed.add(s.id); parents.set(s.id, {id: p.id, how}); queue.push(s); }
+  }
+  let top = sid; while (parents.has(top)) top = parents.get(top).id;
+  const strays = loose.filter(s => !placed.has(s.id));
+  const group = (title, note, cards) => cards.length ? [h("section", null, h("h2", null, title, note && (typeof note === "string" ? h("small", null, note) : note)), h("div", {class: "cardrow"}, cards))] : [];
+  const strip = $("#strip"), x = strip.scrollLeft;
+  strip.replaceChildren(...group("Previous / Next order", main.length > 1 && "Drag to reorder", main.map((s, i) => card(s, i))),
+    ...group("Games and apps", h("label", {class: "sw1", title: "Turn off to stop the deck changing screens by itself"}, h("input", {type: "checkbox", checked: state.auto_switch, onchange: guard(async e => { const v = e.target.checked; await api("/auto/" + v, undefined, "POST"); state.auto_switch = v; nav(); deckLayout(); })}), linked.length > 1 ? "Show while I use them" : "Show while I use it"), linked.map(s => card(s))),
+    ...group("Not in use", null, strays.map(s => card(s, null, s.id === info.home ? "Home button" : "No key opens it"))));
+  strip.scrollLeft = x;
+  const on = strip.querySelector(".scr.on"); if (on && nav.at !== sid) { nav.at = sid; on.scrollIntoView({block: "nearest", inline: "nearest"}); }
+}
+const reorder = guard(async (from, to, after) => {
+  if (from === to) return;
+  const adding = !mainIds.includes(from), list = mainIds.filter(x => x !== from);
+  list.splice(list.indexOf(to) + (after ? 1 : 0), 0, from);
+  if (adding) { // it was skipped by Previous / Next until now
+    const s = await api("/scenes/" + from), was = clone(s); delete s.rotation;
+    await put(from, s); remember(from, was, s); if (from === sid) scene = s; await loadScenes();
+  }
+  await saveOrder(list);
+});
+
+const shift = (d, id = sid) => { const l = [...mainIds], i = l.indexOf(id); l.splice(i + d, 0, l.splice(i, 1)[0]); saveOrder(l); };
+const saveOrder = guard(async list => { settings = await api("/settings", {base_scenes: list}, "PATCH"); state.base_scenes = list; nav(); epoch++; await poll(); });
+
+// ---------- the deck ----------
+function deckLayout() {
+  if (document.activeElement !== $("#name")) $("#name").value = scene.name;
+  const names = [...new Set([...(scene.games || []).map(nameOfGame), ...(scene.apps || []).map(nameOfApp)])], isHome = sid === info.home;
+  const from = !names.length && parents.get(sid), extra = !isHome && (settings.home_scenes || []).includes(sid);
+  $("#auto").replaceChildren(...[
+    isHome && h("span", null, "Home screen. The deck's middle button comes here from any screen."),
+    extra && !from && h("span", null, "Press the middle button again on the home screen to get here."),
+    from && h("button", {class: "link", onclick: () => open(from.id)}, ic("E72B"), " Back to " + scenes.find(s => s.id === from.id)?.name),
+    from && h("span", null, from.how + "."),
+    names.length ? h("span", null, (state.auto_switch ? "Opens by itself when you use " : "Linked to ") + (names.length > 3 ? names.slice(0, 2).join(", ") + ` and ${names.length - 2} more` : names.join(" or ")) + (state.auto_switch ? ", and closes when you switch to something else." : ".")) : null,
+    Object.values(scene.keys).filter(k => k.action?.type === "url" && /rungameid|epicgames/.test(k.action.url)).length > 2 && h("span", null, "These games stay as you set them. To add a newly installed game, click an empty key and choose Games."),
+    names.length && !state.auto_switch && h("button", {class: "link", onclick: settingsDialog}, "Screen switching is off. Turn it on"),
+    names.length ? h("button", {class: "link", onclick: autoDialog}, "Change")
+      : !isHome && !from && h("button", {class: "link", onclick: autoDialog}, "Link to a game or app"),
+    !isHome && !from && !names.length && h("button", {class: "link", onclick: makeHome}, "Make this the home screen"),
+    h("button", {class: "link", onclick: pageDialog}, nextPage().n > 2 ? "Add another page" : "Add a second page")].filter(Boolean));
+  const grid = $("#grid");
+  if (!grid.children.length) grid.append(...POS.map(p => h("div", {class: "cell"}, h("button", {class: "key", draggable: true, "data-p": p,
+    onclick: () => select(p), oncontextmenu: e => { e.preventDefault(); select(p); keyMenu(e.clientX, e.clientY); },
+    ondragstart: e => e.dataTransfer.setData("m18/key", p),
+    ondragover: e => { e.preventDefault(); e.currentTarget.classList.add("over"); },
+    ondragleave: e => e.currentTarget.classList.remove("over"), ondrop: e => drop(e, p)}, h("img", {alt: ""})))));
+  for (const b of grid.querySelectorAll(".key")) {
+    const p = b.dataset.p, k = scene.keys[p];
+    b.classList.toggle("on", p === sel); b.classList.toggle("empty", !k);
+    b.setAttribute("aria-label", k ? (k.label || describe(k.action) || human(k.widget?.type || "key")).replace("\n", " ") : "Empty key");
+    b.parentElement.querySelector(".into")?.remove();
+    b.title = k?.widget ? "Changes by itself. " + liveText(k) : "";
+    const to = [[target(k?.action), ""], [target(k?.hold_action), "Press and hold: "]].find(x => x[0]);
+    if (to) b.after(into(to[0], to[1]));
+  }
+  $("main").style.setProperty("--led", ledOf(scene.led_color));
+  if (document.activeElement !== $("#ledbright")) $("#ledbright").value = settings.led?.brightness ?? 15;
+  bottomButtons();
+}
+/** Light strip color: for this screen only, or for every screen that has no color of its own. */
+let ledOwn = null;
+function ledMenu(e) {
+  e.stopPropagation();
+  const at = e.currentTarget.getBoundingClientRect();
+  ledOwn = !!scene.led_color;
+  const draw = () => {
+    const cur = (ledOwn ? scene.led_color : settings.led?.color || "#38bdf8") || "", other = scenes.filter(s => s.led && s.id !== sid).length;
+    const pick = guard(async c => {
+      if (ledOwn) await change(s => s.led_color = c, null, true);
+      else {
+        if (scene.led_color) await change(s => { delete s.led_color; }, null, true);
+        await api("/led/color", {color: c}); settings.led = {...settings.led, color: c}; nav(); deckLayout();
+      }
+      await loadScenes(); draw();
+    });
+    menu(at.left, at.bottom + 6, h("div", {class: "chips"}, [[false, "All screens"], [true, "Only this screen"]].map(([v, t]) => h("button", {class: v === ledOwn ? "on" : "", onclick: () => { ledOwn = v; draw(); }}, t))),
+      swatches(accents().map(([, c, n]) => [c, c, n]), cur, pick),
+      h("div", {class: "row"}, h("label", {class: "row small"}, h("input", {type: "color", value: /^#[0-9a-f]{6}$/i.test(cur) ? cur : "#38bdf8", onchange: e => pick(e.target.value)}), "Other color"), h("div", {class: "chips", style: "margin:0"}, h("button", {class: cur === "off" ? "on" : "", onclick: () => pick("off")}, "Off"))),
+      !ledOwn && other ? h("p", {class: "dim small"}, `${other} screen${other > 1 ? "s have their" : " has its"} own color and won't change.`) : null);
+    $("#menu").classList.add("pop");
+  };
+  draw();
+}
+/** The screen a key's action opens, if any. */
+const target = a => /^(scene|base)$/.test(a?.type) && a.scene !== sid && scenes.find(s => s.id === a.scene) || null;
+const shortName = s => s.name.startsWith(pageBase(scene) + " page ") ? "Page " + s.name.slice(pageBase(scene).length + 6) : s.name;
+/** The label under a key that opens another screen. Click it to go there. */
+const into = (s, how = "") => h("button", {class: "into", title: `${how}Go to ${s.name}`, "aria-label": `${how}Go to ${s.name}`, onclick: () => open(s.id)}, shortName(s) + " ›");
+/** The three round buttons, and the screen each one goes to from here. */
+function bottomButtons() {
+  const own = Object.fromEntries(Object.entries(scene.aux || {}).filter(([, d]) => d?.press?.type !== "scene" || scenes.some(s => s.id === d.press.scene)));
+  const aux = {...settings.aux, ...own}, rot = state.rotation || [], i = rot.indexOf(sid), n = rot.length;
+  const homes = [info.home, ...(settings.home_scenes || []).filter(x => x !== info.home && scenes.some(s => s.id === x))];
+  const goes = {base_prev: ["Previous", n && rot[((i < 0 ? 0 : i) - 1 + n) % n]], home: ["Home", homes[(homes.indexOf(sid) + 1) % homes.length]], base_next: ["Next", n && rot[(i + 1) % n]]};
+  const icons = {base_prev: "E76B", home: "E80F", base_next: "E76C"};
+  const btns = ["left", "middle", "right"].map(side => {
+    const type = aux[side]?.press?.type, [what, id] = goes[type] || (type === "scene" ? [side === "left" ? "Back" : "Next", aux[side].press.scene] : 0) || [aux[side]?.label || "Not set"], full = scenes.find(s => s.id === id)?.name, name = type === "scene" && full?.startsWith(pageBase(scene) + " page ") ? "Page " + full.slice(pageBase(scene).length + 6) : full;
+    return {what, name: id && id === sid ? "You're here" : name || (goes[type] ? "" : describe(aux[side]?.press)), page: side !== "left" && id && id !== sid && (type === "scene" || (type === "home" && (settings.home_scenes || []).includes(id) && id !== info.home)) ? id : null,
+      icon: icons[type] || (type === "scene" ? {left: "E76B", middle: "E8A7", right: "E76C"}[side] : null),
+      press: guard(async () => { await api("/press/aux:" + side, undefined, "POST"); setTimeout(poll, 250); })};
+  });
+  const now = JSON.stringify(btns); if (bottomButtons.now === now) return; bottomButtons.now = now;
+  const bar = () => h("button", {class: "bar", title: "Light strip color", "aria-label": "Light strip color", onclick: ledMenu});
+  $("#aux").replaceChildren(bar(), ...btns.map(b => h("div", {class: "btn"}, h("button", {title: b.name ? `${b.what}: ${b.name}` : b.what, "aria-label": b.name ? `${b.what}: ${b.name}` : b.what, onclick: b.press}, b.icon && ic(b.icon)))), bar());
+  $("#goes").replaceChildren(...btns.map(b => b.page ? h("button", {class: "page", title: "Go to " + b.name, onclick: () => open(b.page)}, h("span", null, b.what), h("b", null, b.name + " ›"))
+    : h("button", {tabIndex: -1, "aria-hidden": "true", onclick: b.press}, h("span", null, b.what), h("b", null, b.name))));
+  $("#goesnote").textContent = "The round buttons change with each screen. Under each one is where it goes from here.";
+}
+const pictures = guard(async () => {
+  const id = sid, pics = await api("/easy/keys/" + id);
+  if (id !== sid) return;
+  for (const b of document.querySelectorAll("#grid .key")) { const i = b.firstChild, src = pics[b.dataset.p]; if (i.src !== src) i.src = src; }
+  const pv = $("#prev"); if (pv && sel) pv.src = pics[sel];
+});
+function select(p) {
+  if (p !== sel) { stopRec(); slot = "action"; freshShortcut = false; }
+  sel = p; view = scene.keys[p] ? "key" : "library";
+  deckLayout(); panel(); pictures();
+}
+const drop = guard(async (e, p) => {
+  e.preventDefault(); e.currentTarget.classList.remove("over");
+  const from = e.dataTransfer.getData("m18/key"), item = e.dataTransfer.getData("m18/item"), f = e.dataTransfer.files[0];
+  if (from && from !== p) {
+    await change(s => { const a = s.keys[from], b = s.keys[p]; delete s.keys[from]; delete s.keys[p]; if (a) s.keys[p] = a; if (b) s.keys[from] = b; if (sel === from) sel = p; });
+  } else if (item) { sel = p; slot = "action"; await assign(JSON.parse(item)); }
+  else if (f?.type.startsWith("image/")) { sel = p; view = "key"; await picture(f); }
+});
+/** Keys and text would land in this browser window, so those can only be tried on the deck. */
+const sendsKeys = a => /^(hotkey|text)$/.test(a?.type) || (a?.actions || []).some(sendsKeys);
+const canTry = a => a && a.type !== "none" && !sendsKeys(a);
+const tryIt = guard(async p => {
+  const a = scene.keys[p]?.action; if (!a || a.type === "none") return;
+  if (sendsKeys(a)) return;
+  await api("/run", a); setTimeout(poll, 300);
+});
+function clearKey() { if (key()) { const n = sel; change(s => { delete s.keys[n]; view = "library"; }); toast("Key deleted", "Undo", undo); } }
+function keyMenu(x, y) {
+  const k = key(), m = (label, fn, off) => h("button", {role: "menuitem", disabled: off, onclick: () => { hideMenu(); fn(); }}, label);
+  menu(x, y, m("Try it", () => tryIt(sel), !canTry(k?.action)), m("Copy", copyKey, !k), m("Paste", pasteKey, !clip), m("Save to My keys", saveMine, !k), m("Delete key", clearKey, !k));
+}
+function menu(x, y, ...items) {
+  const m = $("#menu"); m.className = ""; m.replaceChildren(...items.filter(Boolean)); m.style.display = "block";
+  m.style.left = Math.min(x, innerWidth - m.offsetWidth - 8) + "px"; m.style.top = Math.min(y, innerHeight - m.offsetHeight - 8) + "px";
+}
+const hideMenu = () => $("#menu").style.display = "none";
+const copyKey = () => { if (key()) { clip = clone(key()); toast("Copied. Click another key and press Ctrl+V."); } };
+const pasteKey = () => { if (clip && sel) change(s => { s.keys[sel] = clone(clip); view = "key"; }); };
+
+// ---------- words for actions ----------
+const KEYNAME = {ctrl: "Ctrl", shift: "Shift", alt: "Alt", ralt: "Right Alt", lalt: "Left Alt", win: "Win", esc: "Esc", space: "Space", enter: "Enter", tab: "Tab",
+  backspace: "Backspace", delete: "Delete", insert: "Insert", home: "Home", end: "End", pageup: "Page Up", pagedown: "Page Down", up: "↑", down: "↓", left: "←", right: "→",
+  printscreen: "Print Screen", comma: ",", period: ".", slash: "/", backslash: "\\", minus: "-", equals: "=", semicolon: ";", quote: "'", grave: "`", lbracket: "[", rbracket: "]",
+  numenter: "Num Enter", numplus: "Num +", numminus: "Num −", nummultiply: "Num *", numdivide: "Num /", numdel: "Num .", capslock: "Caps Lock", menu: "Menu", pause: "Pause", scrolllock: "Scroll Lock"};
+const nice = k => KEYNAME[k] || k.replace(/^num(\d)$/, "Num $1").toUpperCase().replace("NUM", "Num");
+const combo = keys => (keys || "").split("+").map(k => k.trim()).filter(Boolean);
+const appNames = {};
+const nameOfApp = a => {
+  if (appNames[a]) return appNames[a];
+  const own = scene.name.replace(/\s*\d+$/, "").replace(/\W/g, "").toLowerCase();  // starcitizen.exe on the Star Citizen screen
+  return own.length > 3 && a.startsWith(own) ? scene.name : a.replace(/\.exe$/, "");
+};
+const setHome = async id => { info.home = (await api("/easy/home/" + id, undefined, "POST")).home; settings = await api("/settings"); nav(); deckLayout(); };
+const makeHome = guard(async () => { const old = info.home; await setHome(sid); toast(`${scene.name} is now the home screen`, "Undo", guard(() => setHome(old))); });
+const nameOfGame = g => pc?.games.find(x => x.id === g)?.name || (g === "steam:2694490" ? "Path of Exile 2" : "this game");
+function describe(a) {
+  if (!a || a.type === "none") return "";
+  const nm = id => scenes.find(s => s.id === id)?.name || "a deleted screen";
+  switch (a.type) {
+    case "hotkey": return a.keys ? "Presses " + a.keys.split(",").map(c => combo(c).map(nice).join(" + ")).join(", then ") + (a.hold_ms ? ` for ${a.hold_ms / 1000} s` : "") : "No keys chosen yet";
+    case "launch": return "Opens " + (pc?.apps.find(x => x.key.action.path === a.path)?.name || a.path.split("\\").pop().replace(/\.(exe|lnk)$/i, ""));
+    case "url": return a.url.startsWith("steam://") ? "Starts " + (pc?.games.find(x => x.key.action.url === a.url)?.name || "a Steam game") : a.url.startsWith("ms-settings") ? "Opens Windows settings" : "Opens " + a.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "").slice(0, 50);
+    case "scene": case "base": return "Shows the " + nm(a.scene) + " screen";
+    case "text": return "Types “" + (a.text || "").slice(0, 40) + "”";
+    case "volume": case "app_volume": { const who = a.app ? a.app.replace(".exe", "") + " " : ""; return a.mute ? `Mutes ${who}sound` : a.set != null ? `Sets ${who}volume to ${a.set}%` : `Turns ${who}volume ${a.step > 0 ? "up" : "down"} ${Math.abs(a.step)}%`; }
+    case "multi": { const n = (a.actions || []).length; return n ? `Runs ${n} step${n > 1 ? "s" : ""}` : "No steps yet"; };
+    case "ha_service": { const e = [...mine, ...(ha || []).flatMap(s => s.items)].find(i => i.key.action?.entity_id === a.entity_id && i.key.action?.service === a.service); return (e?.name || a.entity_id || a.domain) + ": " + (a.service || "").replaceAll("_", " "); }
+    case "thermostat": return `Turns the thermostat ${a.step > 0 ? "up" : "down"} ${Math.abs(a.step || 1)}°`;
+  }
+  const all = lib.sections.flatMap(s => s.items), hit = all.find(i => same(i.key.action, a)) || all.find(i => i.key.action?.type === a.type);
+  return hit?.name || ({poe2_xp: "Reads your XP bar", http: "Sends a web request", shell: "Runs a command", focus: "Switches to an app", led: "Changes the light strip", brightness: "Changes the deck's brightness"}[a.type] || lib.actions[a.type]?.desc.split(/[.(]/)[0] || "Needs an add-on that isn't loaded");
+}
+
+// ---------- right panel ----------
+function panel() { $("#side").replaceChildren(...(view === "key" && key() ? keyPanel() : libraryPanel())); }
+
+const OWN = [
+  {name: "Keyboard shortcut", words: "keys press hotkey macro button", icon: "E765", run: () => { const f = slot; assign({name: "", key: {label: "", icon: "fluent:E765", icon_color: "sky", action: {type: "hotkey", keys: ""}}}).then(() => { freshShortcut = f === "action"; record(f); }); }},
+  {name: "Website", words: "web page link url internet", icon: "E774", form: "site"},
+  {name: "Type text", words: "message paste phrase write", icon: "E8D2", form: "text"},
+  {name: "Go to a screen", words: "another page folder open", icon: "E8A7", form: "screen"},
+  {name: "Open a file or folder", words: "program exe path launch document", icon: "E8E5", form: "file"},
+  {name: "Several steps", words: "multi macro sequence chain custom", icon: "E8FD", run: () => { moreOpen = true; assign({key: {label: "", icon: "fluent:E8FD", icon_color: "sky", action: {type: "multi", actions: [{type: "none"}]}}}).then(() => $("#side details")?.scrollIntoView()); }},
+];
+let form = null;
+function libraryPanel() {
+  if (form) return formPanel();
+  const target = slot === "hold_action" ? "Choose what press and hold does" : sel ? "Choose what this key does" : "Add a key";
+  const box = h("div", {class: "scroll", id: "results"});
+  const chips = [["all", "All"], (mine.length || cat === "mine") && ["mine", "My keys"], info.ha && ["ha", "Home Assistant"], ["apps", "Apps"], ["games", "Games"], ...lib.sections.filter(s => s.id !== "live" || slot !== "hold_action").map(s => [s.id, s.title])].filter(Boolean);
+  const chipRow = h("div", {class: "chips"}, chips.map(([id, t]) => h("button", {class: cat === id ? "on" : "", onclick: () => { cat = id; panel(); }}, t)));
+  const input = h("input", {id: "q", placeholder: "Search, or type a website", value: query, "aria-label": "Search", oninput: e => { query = e.target.value; results(box); },
+    onkeydown: e => { if (e.key === "Enter") box.querySelector(".item")?.click(); }});
+  results(box);
+  return [h("div", {class: "pad"},
+    h("div", {class: "row"}, h("h2", {style: "flex:1"}, target), key() && h("button", {class: "quiet", onclick: () => { view = "key"; slot = "action"; panel(); }}, "Cancel")),
+    !sel && h("p", {class: "dim small", style: "margin-top:4px"}, "Click a key to change it, or drag something from here onto a key."),
+    h("div", {class: "search", style: "margin-top:12px"}, ic("E721"), input), chipRow), box];
+}
+function results(box) {
+  const q = query.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+  const rank = i => { const n = i.name.toLowerCase(); return n.startsWith(q) ? 0 : n.includes(q) ? 1 : 2; };
+  const usable = l => slot === "hold_action" ? l.filter(i => !i.key || i.key.action) : l;
+  const match = (l, u = usable(l)) => !q ? u : u.filter(i => words.every(w => (i.name + " " + i.words).toLowerCase().includes(w))).sort((a, b) => rank(a) - rank(b));
+  const row = i => h("button", {class: "item", draggable: !!i.key, onclick: () => i.key ? assign(i) : i.form ? (form = i.form, panel()) : i.run(),
+    ondragstart: e => e.dataTransfer.setData("m18/item", JSON.stringify(i))}, i.key ? pic(i.key) : h("span", {class: "pic"}, ic(i.icon)), h("span", {class: "nm"}, i.name, i.note && h("small", null, i.note)));
+  const out = [], sec = (t, l, max, go, draw = row) => { l = match(l); if (l.length) out.push(h("h3", null, t), h("div", {class: "list"}, l.slice(0, max || 999).map(draw)),
+    max && l.length > max && h("button", {class: "link small", style: "padding:6px 8px", onclick: () => { cat = go; panel(); }}, `Show all ${l.length}`)); };
+  const mineRow = i => h("div", {class: "line"}, row(i), cat === "mine" && i.id && h("button", {class: "quiet del", title: "Remove from My keys", "aria-label": `Remove ${i.name} from My keys`, onclick: () => dropMine(i)}, ic("E74D")));
+  if (/^(https?:\/\/)?[\w-]+(\.[\w-]+)+(\/\S*)?$/.test(q)) out.push(h("h3", null, "Website"), h("div", {class: "list"}, row({name: "Open " + q, icon: "E774", run: () => addSite(q)})));
+  if (cat === "all" && match(OWN).length) out.push(h("h3", null, "Make your own"), h("div", {class: "list own"}, match(OWN).map(row)));
+  if (cat === "all" || cat === "mine") sec("My keys", [...mine, ...lib.addons], cat === "all" && !q ? 5 : 0, "mine", mineRow);
+  if (cat === "mine" && !out.length && !q) out.push(h("p", {class: "dim", style: "padding:16px 0"}, "Nothing here yet. Click a key on your deck, then Save to My keys."));
+  const wait = () => out.push(h("p", {class: "dim small", style: "padding:14px 0"}, "Loading apps and games…"));
+  if (cat === "games" || cat === "all") pc ? sec("Games", pc.games, cat === "all" && !q ? 4 : 0, "games") : wait();
+  if (cat === "apps" || (cat === "all" && pc)) pc ? sec("Apps", cat === "all" ? [...pc.apps].sort((a, b) => b.open - a.open) : pc.apps, cat === "all" && !q ? 6 : 0, "apps") : wait();
+  if (info.ha && cat === "all" && ha) sec("Home Assistant", ha.flatMap(s => s.items), q ? 8 : 3, "ha");
+  for (const s of lib.sections) if ((cat === "all" && !(s.id === "live" && slot === "hold_action")) || cat === s.id) {
+    sec(s.title, s.items);
+    if (s.id === "sound" && pc) sec("App volume", pc.app_volume);
+  }
+  if (cat === "ha") ha ? ha.forEach(s => sec(s.title, s.items)) : out.push(h("p", {class: "dim", style: "padding:16px 0"}, haError || "Loading Home Assistant…"), haError && h("button", {onclick: loadHa}, "Try again"));
+  if (!out.length) out.push(h("p", {class: "dim", style: "padding:16px 0"}, cat === "games" && !q ? "No games found. Installed games from Steam, Epic, GOG and Xbox are listed here." : cat === "all" ? "No results. Try another word." : "No results here. Try another word, or choose All."));
+  box.replaceChildren(...out.filter(Boolean)); box.scrollTop = 0;
+}
+/** Put a library item on the selected key (or the first empty one). */
+async function assign(item) {
+  if (!sel) { sel = POS.find(p => !scene.keys[p]); if (!sel) return toast("This screen is full. Click a key to replace it."); }
+  form = null; view = "key";
+  const s0 = slot; slot = "action";
+  if (s0 === "hold_action") return setKey({hold_action: clone(item.key.action)});
+  await change(s => { s.keys[sel] = clone(item.key); });
+}
+const addSite = guard(async url => { toast("Adding the website…"); const k = await api("/easy/site", {url}); $("#toast").className = ""; await assign({key: k}); });
+
+function formPanel() {
+  const back = h("button", {class: "quiet", onclick: () => { form = null; panel(); }}, "Cancel");
+  const head = t => h("div", {class: "row"}, h("h2", {style: "flex:1"}, t), back);
+  const wrap = (t, ...x) => [h("form", {class: "pad", style: "display:grid;gap:12px", onsubmit: e => { e.preventDefault(); go(); }}, head(t), ...x)];
+  let go = () => {};
+  const add = h("button", {class: "main"}, "Add");
+  setTimeout(() => $("#side input,#side textarea")?.focus());
+  if (form === "site") { const i = h("input", {placeholder: "youtube.com", "aria-label": "Web address"}); go = () => i.value.trim() && addSite(i.value); return wrap("Website address", i, add); }
+  if (form === "text") {
+    const i = h("textarea", {rows: 4, placeholder: "gg, well played!", "aria-label": "Text to type"}), en = h("input", {type: "checkbox"});
+    go = () => i.value && assign({key: {label: i.value.split("\n")[0].slice(0, 10), icon: "fluent:E8D2", icon_color: "sky", action: {type: "text", text: i.value + (en.checked ? "\n" : "")}}});
+    return wrap("Text to type", i, h("label", {class: "row"}, en, "Press Enter after the text"), add);
+  }
+  if (form === "file") {
+    const i = h("input", {placeholder: "C:\\Users\\Me\\Documents", "aria-label": "File or folder"});
+    go = () => { const p = i.value.trim().replace(/^"|"$/g, ""), n = p.split(/[\\/]/).filter(Boolean).pop(); if (p) assign({key: {label: n.replace(/\.\w+$/, "").slice(0, 14), ...(/\.exe$/i.test(p) ? {icon: "exe:" + p} : {icon: "fluent:E8E5", icon_color: "amber"}), action: {type: "launch", path: p}}}); };
+    return wrap("File or folder to open", h("p", {class: "dim small"}, "In File Explorer, right-click it and choose Copy as path. Then paste it here."), i, add);
+  }
+  const list = scenes.filter(s => s.id !== sid);
+  return [h("div", {class: "pad"}, head("Choose a screen")), h("div", {class: "scroll"}, h("div", {class: "list"}, list.map(s =>
+    h("button", {class: "item", onclick: () => assign({key: {label: s.name.slice(0, 14), icon: "fluent:E8A7", icon_color: "teal", action: {type: "scene", scene: s.id}}})}, h("span", {class: "nm"}, s.name)))))];
+}
+
+/** What a live key shows, when it changes, and where that comes from. */
+function liveText(k) {
+  const w = k.widget, city = settings.weather?.place, ha = info.ha, src = city ? `for ${city.split(",")[0]}, updated about every 15 minutes` : ha ? "from Home Assistant" : "";
+  const app = w.app ? nameOfApp(w.app).replace(/^./, c => c.toUpperCase()) : "", bySpk = "Matches your PC, even if you change it somewhere else.";
+  switch (w.type) {
+    case "clock": return "Shows the time from your PC.";
+    case "date": return "Shows today's date from your PC.";
+    case "weather": return src ? `Shows the weather right now, ${src}.` : "Shows the weather right now. Choose your city below to turn it on.";
+    case "forecast": return src ? `Shows the ${w.field === "low" ? "low" : "high"} for ${+w.day ? (+w.day === 1 ? "tomorrow" : w.day + " days from now") : "today"}, ${src}. The day moves forward every midnight.` : "Shows the forecast once a city is chosen on a weather key.";
+    case "volume": return "Shows your PC's volume, or Muted. " + bySpk;
+    case "app_volume": return `Shows the volume of ${app || "an app"}, or Off when it isn't playing sound.`;
+    case "volume_button": return (w.dir === "up" ? `Turns amber when ${app || "the volume"} is at 100%.` : `Turns red when ${app || "the sound"} is muted or at 0%.`);
+    case "play_pause": return "Shows a pause icon while something is playing and a play icon when it's stopped.";
+    case "audio_output": return "Shows whether sound is going to your speakers or headset. " + bySpk;
+    case "mic": return "Turns red when your microphone is muted. " + bySpk;
+    case "cpu": return "Shows how busy your PC's processor is, updated every second.";
+    case "ram": return "Shows how much of your PC's memory is in use, updated every second.";
+    case "foreground": return "Shows the name of the app you're using.";
+    case "auto": return "Shows whether the deck switches screens for games and apps.";
+    case "thermostat": return "Shows the room temperature and what the thermostat is set to, from Home Assistant. Turns orange while heating and blue while cooling.";
+    case "ha_select": return "Shows the current choice in Home Assistant, and changes when it changes there.";
+    case "ha_sensor": return "Shows a reading from Home Assistant." + (w.thresholds ? " Turns amber, then red, when it's outside the safe range." : "");
+    case "ha_state": return "Shows a value from Home Assistant, and changes when it changes there.";
+    case "fastrecord": return "Shows how many minutes FastRecord has ready to save. Off means it isn't recording, and Saved means a clip was just saved.";
+    case "poe2": return {zone: "Shows the area you're in and its level, from the game's log file. Blank when the game is closed.", time: "Shows how long you've been in this area. Starts over when you change areas.",
+      level: "Shows your character's level, from the game's log file. The green border is your XP, and it only updates when you press this key.", deaths: "Shows your character's deaths, from the game's log file.",
+      divine: "Shows what a Divine Orb is worth in Exalted (ex) and Chaos (c), from poe.ninja, updated every 30 minutes."}[w.show || "zone"];
+  }
+  return "The text or picture on this key updates on its own.";
+}
+function keyPanel() {
+  const k = key(), a = k.action, wd = k.widget?.type;
+  const labelled = !wd, own = liveName(k);
+  const nameBox = own ? h("textarea", {rows: 2, maxlength: 40, placeholder: "Name", value: own.get, "aria-label": "Name on the key", oninput: e => setKey({widget: own.set(key().widget, e.target.value)}, "label", true)}) : labelled ? h("textarea", {id: "label", rows: 2, maxlength: 40, placeholder: "Name", value: k.label || "", "aria-label": "Name on the key",
+    oninput: e => setKey({label: e.target.value, ...guessIcon(e.target.value)}, "label", true)}) : h("div", {class: "live", style: "margin:0"}, h("b", null, "Changes by itself"), liveText(k));
+  const jumps = [["action", ""], ["hold_action", " (press and hold)"]].map(([f, t]) => [target(k[f]), t]).filter(x => x[0]);
+  const doRow = (f, title, none) => h("div", {class: "row"}, h("span", null, h("b", null, title), h("span", {id: "does-" + f}, describe(k[f]) || none)),
+    f === "hold_action" && k[f] && h("button", {onclick: () => setKey({hold_action: null})}, "Remove"),
+    h("button", {id: "set-" + f, onclick: () => { slot = f; view = "library"; panel(); }}, k[f] && k[f].type !== "none" ? "Change" : "Add"));
+  return [h("div", {class: "scroll", style: "padding-top:16px"},
+    h("div", {class: "row top"}, h("img", {id: "prev", class: "prev", alt: "", src: document.querySelector(`.key[data-p=${sel}] img`)?.src || ""}), h("div", {style: "flex:1"}, nameBox)),
+    h("div", {class: "does"}, doRow("action", "Press", "Nothing"), doRow("hold_action", "Press and hold", "Nothing")),
+    wd && own && h("div", {class: "live"}, h("b", null, "Changes by itself"), liveText(k)),
+    jumps.length > 0 && h("div", {class: "jump"}, jumps.map(([s, t]) => h("button", {onclick: () => open(s.id)}, `Go to ${s.name}${t}`, ic("E72A")))),
+    options(k, "action"), options(k, "hold_action"), look(k, labelled), more(k)),
+    h("div", {class: "foot"}, h("button", {onclick: () => tryIt(sel), disabled: !canTry(a), title: sendsKeys(a) ? "Shortcuts and text can only be tried on the deck" : "Do it now"}, "Try it"), h("button", {onclick: saveMine}, "Save to My keys"), h("span", {class: "sp"}), h("button", {class: "quiet", onclick: clearKey}, "Delete"))];
+}
+/** While a shortcut still has the plain keyboard icon (or one guessed here), pick one that fits its name. */
+let guessed = null;
+function guessIcon(name) {
+  const k = key(), w = name.trim().toLowerCase();
+  if (k.icon !== "fluent:E765" && !(guessed && guessed.at === sid + sel && guessed.icon === k.icon)) return {};
+  const hit = w.length > 2 && lib.icons.find(i => i.words.split(" ").some(x => x === w || w.split(/\s+/).includes(x)));
+  guessed = {at: sid + sel, icon: hit ? "fluent:" + hit.code : "fluent:E765"};
+  return {icon: guessed.icon};
+}
+const seg = (opts, cur, fn) => h("div", {class: "chips", style: "margin:0"}, opts.map(([v, t]) => h("button", {class: same(v, cur) ? "on" : "", onclick: () => fn(v)}, t)));
+
+function options(k, field) {
+  const a = k[field], held = field === "hold_action", t = x => held ? x + " (press and hold)" : x;
+  const out = [], act = patch => setKey({[field]: {...key()[field], ...patch}}), wd = held ? null : k.widget;
+  if (a?.type === "hotkey") {
+    const parts = combo(a.keys), mods = ["ctrl", "shift", "alt", "ralt", "win", ...(combo(a.keys).includes("lalt") ? ["lalt"] : [])], main = parts.find(p => !mods.includes(p)) || "";
+    const build = (m, x) => act({keys: [...m, ...(x ? [x] : [])].join("+")});
+    const live = recording === sel + field;
+    out.push(h("h3", null, t("Keys")), h("button", {class: "rec" + (live ? " live" : ""), onclick: () => live ? (stopRec(), panel()) : record(field)},
+      live ? "Press the keys on your keyboard now…" : a.keys ? a.keys.split(",").flatMap((c, i) => [i ? "then" : null, ...combo(c).map(p => h("kbd", null, nice(p)))]) : "Click here, then press the keys you want"));
+    if (!a.keys.includes(",")) out.push(h("div", {class: "row wrap", style: "margin-top:8px"},
+      h("div", {class: "chips", style: "margin:0"}, mods.map(m => h("button", {class: parts.includes(m) ? "on" : "", "aria-pressed": parts.includes(m), onclick: () => build(mods.filter(x => x === m ? !parts.includes(m) : parts.includes(x)), main)}, nice(m)))),
+      h("select", {style: "width:130px", "aria-label": "Other key", value: main, onchange: e => build(mods.filter(m => parts.includes(m)), e.target.value)},
+        [...new Set(["", main, ..."abcdefghijklmnopqrstuvwxyz0123456789", ...Array.from({length: 12}, (_, i) => "f" + (i + 1)), ...Object.keys(KEYNAME).filter(x => !mods.includes(x)), ...Array.from({length: 10}, (_, i) => "num" + i)])].map(x => h("option", {value: x, selected: x === main}, x ? nice(x) : "Other key…")))));
+    out.push(h("h3", null, t("Hold the keys down for")), seg([[0, "A tap"], [500, "0.5 s"], [1000, "1 s"], [1500, "1.5 s"], [2500, "2.5 s"]], a.hold_ms || 0, v => act({hold_ms: v || undefined})));
+    if (!held && freshShortcut && a.keys && !live) out.push(h("button", {style: "margin-top:14px;width:100%", onclick: nextShortcut}, "Add another shortcut key", ic("E72A")));
+  }
+  if (a?.type === "url" && /^https?:/.test(a.url)) out.push(h("h3", null, t("Website address")), h("input", {value: a.url, onchange: e => act({url: e.target.value})}));
+  if (a?.type === "text") out.push(h("h3", null, t("Text to type")), h("textarea", {rows: 3, value: a.text, oninput: e => setKey({[field]: {...key()[field], text: e.target.value}}, "text" + field, true)}));
+  if (a?.type === "scene") out.push(h("h3", null, t("Screen to open")), h("select", {onchange: e => act({scene: e.target.value})}, scenes.map(s => h("option", {value: s.id, selected: s.id === a.scene}, s.name))));
+  if (/volume$/.test(a?.type) && a.step) out.push(h("h3", null, t("Change per press")), seg([2, 5, 10, 20].map(n => [n, n + "%"]), Math.abs(a.step), v => act({step: Math.sign(a.step) * v})));
+  if (a?.type === "audio_output") {
+    const box = h("div", {class: "list", style: "gap:10px"}, h("span", {class: "dim"}, "Loading…"));
+    api("/easy/outputs").then(list => { const on = new Set(a.devices.split("|"));
+      box.replaceChildren(...list.map(d => h("label", {class: "row"}, h("input", {type: "checkbox", checked: on.has(d.name), onchange: guard(async e => { e.target.checked ? on.add(d.name) : on.delete(d.name); if (!on.size) { on.add(d.name); e.target.checked = true; return toast("Keep at least one."); } const nk = await api("/easy/output-key", {names: list.map(x => x.name).filter(x => on.has(x))}); setKey(held ? {hold_action: nk.action} : {widget: nk.widget, action: nk.action}, null, true); })}), h("span", null, d.name)))); });
+    out.push(h("h3", null, t("Switch between")), box);
+  }
+  if (wd?.type === "weather" || wd?.type === "forecast") out.push(h("h3", null, "Weather for"), h("button", {onclick: settingsDialog}, info.weather?.place || (info.ha ? "Home Assistant (change)" : "Choose your city")));
+  if (wd?.type === "clock") out.push(h("h3", null, "Format"), seg([["%#I:%M\n%p", "3:45 PM"], ["%H:%M", "15:45"], ["%#I:%M:%S", "With seconds"]], wd.format, v => setKey({widget: {...wd, format: v}})));
+  if (wd?.type === "date") out.push(h("h3", null, "Format"), seg([["%m/%d\n%a", "12/28 Mon"], ["%d/%m\n%a", "28/12 Mon"], ["%b %#d", "Dec 28"], ["%A", "Monday"]], wd.format, v => setKey({widget: {...wd, format: v}})));
+  return out;
+}
+/** The name on a Home Assistant key lives in its live part. */
+function liveName(k) {
+  const w = k.widget;
+  if (w?.type === "ha_sensor") return {get: w.name || "", set: (w, v) => ({...w, name: v})};
+  const l = w?.type === "ha_select" ? [...new Set(Object.values(w.states || {}).map(s => s.label))] : [];
+  if (l.length === 1) return {get: l[0] || "", set: (w, v) => ({...w, states: Object.fromEntries(Object.entries(w.states).map(([s, x]) => [s, {...x, label: v}]))})};
+}
+const saveMine = () => {
+  const k = clone(key()), i = h("input", {maxlength: 40, "aria-label": "Name", value: (liveName(k)?.get || k.label || k.widget?.name || describe(k.action) || k.widget?.type || "").replace("\n", " ")});
+  const go = guard(async e => { e.preventDefault(); mine = await api("/easy/my-keys", {name: i.value, key: k}); dlg.close(); toast("Saved to My keys"); });
+  dialog("Save to My keys", h("form", {onsubmit: go, style: "display:grid;gap:14px"}, h("p", {class: "dim"}, "Saves a copy you can add to any screen. Using a name you already have replaces that key."), i, h("div", null, h("button", {class: "main"}, "Save"))), true);
+  i.select();
+};
+const dropMine = guard(async it => { mine = await api("/easy/my-keys/" + encodeURIComponent(it.id), undefined, "DELETE"); panel();
+  toast("Removed from My keys", "Undo", guard(async () => { mine = await api("/easy/my-keys", {name: it.name, key: it.key}); panel(); })); });
+
+// ---------- more options: a form for every action and live type the app (or an add-on) has ----------
+// [name, help] for each type; add-ons and anything missing here use their own description
+const TYPES = {
+  hotkey: ["Keyboard shortcut", "Presses keys. Separate steps with a comma, like ctrl+c, ctrl+v."], text: ["Type text", "Types the text into the window in front."],
+  launch: ["Open an app or file"], url: ["Open a website or link"], focus: ["Switch to an open app"], media: ["Music control"], volume: ["Volume", "Fill in one of these."], app_volume: ["App volume", "Fill in the app and one of the others."],
+  audio_output: ["Switch speakers / headset"], mic: ["Microphone mute"], brightness: ["Deck brightness", "Fill in one of these."], led: ["Light strip", "Fill in the ones you want to change."], scene: ["Open a screen", "The Go back key returns from it."],
+  back: ["Go back"], home: ["Home screen"], base: ["Switch to a screen", "Like Open a screen, but Go back doesn't return."], base_next: ["Next screen"], base_prev: ["Previous screen"], toggle_auto: ["Turn screen switching on or off", "For games and apps."],
+  shell: ["Run a command", "Runs with no window."], http: ["Web request"], system: ["Lock, sleep or screen off"], thermostat: ["Thermostat", "Home Assistant thermostat."], ha_service: ["Home Assistant action"],
+  multi: ["Several steps", "Runs the steps from top to bottom."], delay: ["Wait"], poe2_xp: ["Path of Exile 2: read XP bar", "Reads the XP bar once per press."],
+  clock: ["Clock"], date: ["Date"], cpu: ["CPU use"], ram: ["Memory use"], foreground: ["App in front"], auto: ["Screen switching on / off"], play_pause: ["Play / pause"], volume_button: ["Volume up / down"],
+  weather: ["Weather"], forecast: ["Forecast for one day"], ha_select: ["Home Assistant state"], ha_sensor: ["Home Assistant sensor"], ha_state: ["Home Assistant value"], fastrecord: ["FastRecord status"], poe2: ["Path of Exile 2 info"]};
+const FIELDS = {"hotkey.keys": "Keys, like ctrl+shift+m", "hotkey.hold_ms": "Hold for (milliseconds)", "hotkey.app": "Only while this app is in front (optional)", "text.text": "Text", "launch.path": "App, file or folder", "launch.args": "Launch options (optional)",
+  "launch.focus_if_running": "Switch to it if it's already open", "launch.exe": "Program name to look for (optional)", "url.url": "Address", "audio_output.devices": "Device names, separated by | (blank = all)", "delay.ms": "Milliseconds", "multi.delay_ms": "Wait between steps (milliseconds)",
+  "led.color": "Color, like #38bdf8, or off", "clock.format": "Format (strftime)", "date.format": "Format (strftime)", "thermostat.step": "Degrees to change, like 1 or -1", "volume_button.dir": "Direction", "volume_button.bare": "Hide the text", "forecast.day": "Day (0 = today)", "forecast.field": "Show",
+  "ha_sensor.name": "Name on the key", "ha_sensor.unit": "Unit (blank = °)", "ha_sensor.thresholds": "Limits to use (optional)", "ha_select.states": "Look for each state (JSON)", "ha_state.format": "Number format, like {:.0f}° (optional)", "ha_state.attribute": "Attribute (optional)", "ha_service.data": "Extra data (JSON, optional)",
+  "shell.shell": "Run with", "fastrecord.url": "Address (blank = this PC)", "fastrecord.token": "FastRecord token", "http.body": "Body (JSON, optional)", "http.headers": "Headers (JSON, optional)", "http.url": "Address", "poe2.show": "Show", "system.op": "Do this", "media.key": "Button", "audio_output.label": "Name",
+  step: "Change by (use - for down)", set: "Set to (0 to 100)", mute: "Mute", app: "App, like spotify.exe", entity_id: "Entity ID", scene: "Screen", action: "Action"};
+const WORDS = {monitor_off: "Turn off monitor", play_pause: "Play / pause", prev: "Previous", toggle: "Switch on / off", cmd: "Command Prompt", powershell: "PowerShell", divine: "Divine Orb price", zone: "Zone", POST: "POST", GET: "GET", PUT: "PUT"};
+const human = t => { if (TYPES[t]) return TYPES[t][0]; if (WORDS[t]) return WORDS[t]; const s = t.replaceAll("_", " "); return s[0].toUpperCase() + s.slice(1); };
+const typeHelp = (t, schema) => !TYPES[t] ? schema[t].desc : schema === lib.actions ? TYPES[t][1] : "";
+function paramForm(type, spec, get, set) {
+  return Object.entries(spec).map(([p, {kind, desc}]) => {
+    const v = get()[p], put = x => set({...get(), [p]: x === "" || x === false ? undefined : x}), text = kind === "json" && p === "devices" ? "Device list (JSON)" : FIELDS[type + "." + p] || (TYPES[type] && FIELDS[p]) || human(p) + (desc ? ` (${desc})` : "");
+    if (kind === "action_list") return steps(() => get()[p] || [], put);
+    if (kind === "bool") return h("label", {class: "tick"}, h("input", {type: "checkbox", checked: !!v, onchange: e => put(e.target.checked)}), h("span", null, text));
+    let f;
+    if (kind.startsWith("choice:") || kind === "scene") {
+      const o = kind === "scene" ? scenes.map(s => [s.id, s.name]) : kind.slice(7).split("|").map(x => [x, x ? human(x) : "Not set"]);
+      if (!o.some(([x]) => x === (v ?? ""))) o.unshift([v ?? "", v || "Choose…"]);
+      f = h("select", {onchange: e => put(e.target.value)}, o.map(([x, t]) => h("option", {value: x, selected: x === (v ?? "")}, t)));
+    } else if (kind === "json") f = h("textarea", {rows: 3, spellcheck: false, placeholder: "{ }", value: v === undefined ? "" : typeof v === "string" ? v : JSON.stringify(v, null, 1), onchange: e => {
+      try { put(e.target.value.trim() ? JSON.parse(e.target.value) : ""); e.target.classList.remove("bad"); } catch { e.target.classList.add("bad"); toast("Not saved. That isn't valid JSON."); } }});
+    else f = h("input", {type: kind === "int" ? "number" : "text", step: "any", value: v ?? "", onchange: e => put(kind === "int" && e.target.value !== "" ? +e.target.value : e.target.value)});
+    return h("label", null, h("span", null, text), f);
+  });
+}
+/** Type picker plus the fields of the picked type. get/set work on the whole {type, ...} object. */
+function typeForm(schema, get, set, none, nested) {
+  const box = h("div", {class: "form"});
+  const draw = () => {
+    const cur = get()?.type || "", types = Object.keys(schema).filter(t => t !== "none" && !(nested && t === "multi"));
+    if (cur && cur !== "none" && !types.includes(cur)) types.push(cur);
+    box.replaceChildren(h("select", {"aria-label": "Type", onchange: e => {
+        const t = e.target.value, o = {type: t};
+        for (const [p, s] of Object.entries(schema[t]?.params || {})) if (/^choice:[^|]/.test(s.kind)) o[p] = s.kind.slice(7).split("|")[0];
+        set(t ? o : null); draw(); }},
+      [["", none], ...types.map(t => [t, human(t)]).sort((a, b) => a[1].localeCompare(b[1]))].map(([v, t]) => h("option", {value: v, selected: v === (cur === "none" ? "" : cur)}, t))),
+      ...(schema[cur] && cur !== "none" ? [typeHelp(cur, schema) && h("p", {class: "dim small"}, typeHelp(cur, schema)), ...paramForm(cur, schema[cur].params, get, set)].filter(Boolean) : cur && cur !== "none" ? [h("p", {class: "dim small"}, "This needs an add-on that isn't loaded.")] : []));
+  };
+  draw(); return box;
+}
+function steps(get, set) {
+  const box = h("div", {class: "form"});
+  const draw = () => {
+    const l = get(), edit = fn => { const n = [...get()]; fn(n); set(n); draw(); };
+    box.replaceChildren(...l.map((_, i) => h("div", {class: "step"}, h("div", {class: "bar"}, h("b", null, `Step ${i + 1}`),
+      h("button", {type: "button", class: "quiet", "aria-label": "Move up", disabled: !i, onclick: () => edit(n => n.splice(i - 1, 0, n.splice(i, 1)[0]))}, ic("E74A")),
+      h("button", {type: "button", class: "quiet", "aria-label": "Move down", disabled: i === l.length - 1, onclick: () => edit(n => n.splice(i + 1, 0, n.splice(i, 1)[0]))}, ic("E74B")),
+      h("button", {type: "button", class: "quiet", "aria-label": "Remove step", onclick: () => edit(n => n.splice(i, 1))}, ic("E74D"))),
+      typeForm(lib.actions, () => get()[i], v => { const n = [...get()]; n[i] = v || {type: "none"}; set(n); }, "Choose…", true))),
+      h("button", {type: "button", onclick: () => edit(n => n.push({type: "none"}))}, ic("E710"), "Add a step"),
+      h("p", {class: "dim small"}, "Some online games ban keys that do more than one thing per press."));
+  };
+  draw(); return box;
+}
+function more() {
+  const part = f => [() => key()?.[f] || {}, v => { setKey({[f]: v}, null, true); const d = $("#does-" + f); if (d) { d.textContent = describe(v) || "Nothing"; $("#set-" + f).textContent = v && v.type !== "none" ? "Change" : "Add"; } }];
+  const d = h("details", {open: moreOpen, ontoggle: e => { moreOpen = e.target.open; if (moreOpen && !e.target.children[1]) fill(e.target); }}, h("summary", null, "Advanced"));
+  const fill = el => el.append(h("div", null, h("h3", null, "Press"), typeForm(lib.actions, ...part("action"), "Nothing"), h("h3", null, "Press and hold"), typeForm(lib.actions, ...part("hold_action"), "Nothing"),
+    h("h3", null, "Live display"), typeForm(lib.widgets, ...part("widget"), "None"),
+    h("h3", null, "Small text above the icon"), h("input", {value: key().top_label || "", maxlength: 16, "aria-label": "Small text above the icon", onchange: e => setKey({top_label: e.target.value}, null, true)})));
+  if (moreOpen) fill(d);
+  return d;
+}
+let iconQ = "";
+function swatches(list, cur, fn) { return h("div", {class: "sw"}, list.map(([v, c, n]) => h("button", {title: n, "aria-label": n, class: v === cur ? "on" : "", style: "background:" + c, onclick: () => fn(v)}))); }
+const accents = () => [["#ffffff", "#ffffff", "white"], ...Object.entries(lib.colors).map(([n, c]) => [n, c, n])];
+const isText = k => !!k.widget && k.label_pos === "middle", isWeather = k => /^(weather|forecast)$/.test(k.widget?.type) && !k.icon;
+function look(k, labelled) {
+  const out = [], fluent = !k.icon || k.icon.startsWith("fluent:"), textKey = isText(k), wx = isWeather(k);
+  if (!textKey) {
+    const grid = h("div", {class: "icons"}), fill = () => grid.replaceChildren(...lib.icons.filter(i => i.words.includes(iconQ.toLowerCase())).map(i => h("button", {title: i.words, "aria-label": i.words, class: k.icon === "fluent:" + i.code ? "on" : "",
+      onclick: () => setKey({icon: "fluent:" + i.code, icon_color: k.icon_color || "sky", image: null, label_pos: k.label_pos === "none" ? null : k.label_pos})}, ic(i.code))));
+    fill();
+    if (labelled || !k.widget) out.push(h("h3", null, "Icon"), h("div", {class: "row"}, h("input", {placeholder: "Search icons", value: iconQ, "aria-label": "Search icons", oninput: e => { iconQ = e.target.value; fill(); }}),
+      h("button", {onclick: () => choose("image/*", picture)}, "Use a picture")), grid);
+    if (fluent && !k.image) out.push(h("h3", null, "Icon color"), swatches(accents(), k.icon_color || (wx ? "" : "#ffffff"), v => setKey({icon_color: v})),
+      wx && k.icon_color && h("button", {style: "margin-top:10px", onclick: () => setKey({icon_color: null})}, "Use weather colors"));
+    if (k.image) out.push(h("div", {class: "chips"}, h("button", {onclick: () => setKey({image: null, label_pos: null})}, "Remove picture"),
+      labelled && h("button", {class: k.label_pos !== "none" ? "on" : "", onclick: () => setKey({label_pos: k.label_pos === "none" ? null : "none"})}, "Show name")));
+  }
+  if (textKey) out.push(h("h3", null, "Text color"), swatches(accents(), accents().find(x => x[1] === k.fg)?.[0] || "#ffffff", v => setKey({fg: lib.colors[v] || v})));
+  if (!k.image) out.push(h("h3", null, "Background"), swatches(BGS.map(c => [c, c, c === "#000000" ? "black" : "tint"]), k.bg || "#000000", v => setKey({bg: v === "#000000" ? null : v})));
+  out.push(h("h3", null, "Text size"), seg([[null, "Auto"], [10, "Small"], [14, "Medium"], [18, "Large"]], [10, 14, 18].includes(k.font_size) ? k.font_size : null, v => setKey({font_size: v})));
+  return out.filter(Boolean);
+}
+function choose(accept, fn) { const f = $("#file"); f.accept = accept; f.value = ""; f.onchange = () => f.files[0] && fn(f.files[0]); f.click(); }
+const picture = guard(async f => {
+  // Shrink in the browser: quicker, and any picture the browser can show will work.
+  const bmp = await createImageBitmap(f).catch(() => { throw new Error("That picture can't be opened."); });
+  const k = Math.min(1, 512 / Math.max(bmp.width, bmp.height)), c = h("canvas", {width: Math.max(1, bmp.width * k), height: Math.max(1, bmp.height * k)});
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  const {name} = await api("/images", {name: "pic-" + Date.now() + ".png", data_base64: c.toDataURL("image/png")});
+  view = "key"; await setKey({image: name, label_pos: "none"});
+});
+
+// ---------- recording a shortcut ----------
+const CODES = {Space: "space", Enter: "enter", Escape: "esc", Tab: "tab", Backspace: "backspace", Delete: "delete", Insert: "insert", Home: "home", End: "end", PageUp: "pageup", PageDown: "pagedown",
+  ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", PrintScreen: "printscreen", CapsLock: "capslock", ScrollLock: "scrolllock", Pause: "pause", ContextMenu: "menu",
+  Comma: "comma", Period: "period", Slash: "slash", Backslash: "backslash", Minus: "minus", Equal: "equals", Semicolon: "semicolon", Quote: "quote", Backquote: "grave", BracketLeft: "lbracket", BracketRight: "rbracket",
+  NumpadEnter: "numenter", NumpadAdd: "numplus", NumpadSubtract: "numminus", NumpadMultiply: "nummultiply", NumpadDivide: "numdivide", NumpadDecimal: "numdel"};
+const MODS = {ControlLeft: "ctrl", ControlRight: "ctrl", ShiftLeft: "shift", ShiftRight: "shift", AltLeft: "alt", AltRight: "ralt", MetaLeft: "win", MetaRight: "win"};
+let held = new Set(), recField = "action";
+function record(field = "action") { recording = sel + field; recField = field; held.clear(); document.activeElement?.blur(); panel(); }
+function stopRec() { recording = null; held.clear(); }
+function codeName(e) {
+  if (/^Key[A-Z]$/.test(e.code)) return /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : e.code[3].toLowerCase();
+  let m; if ((m = /^Digit(\d)$/.exec(e.code))) return m[1];
+  if ((m = /^Numpad(\d)$/.exec(e.code))) return "num" + m[1];
+  if (/^F\d+$/.test(e.code)) return e.code.toLowerCase();
+  return CODES[e.code];
+}
+function recorded(keys) {
+  stopRec();
+  setKey({[recField]: {...key()[recField], keys}}).then(() => { const l = $("#label"); if (l && !l.value) l.focus(); });
+}
+addEventListener("keydown", e => {
+  if (!recording) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (MODS[e.code]) return void held.add(MODS[e.code]);
+  const n = codeName(e); if (!n || e.repeat) return;
+  const gr = e.getModifierState("AltGraph"), on = {ctrl: e.ctrlKey && !gr, shift: e.shiftKey, alt: e.altKey && !held.has("ralt") && !gr, ralt: gr || held.has("ralt"), win: e.metaKey};
+  recorded([...Object.keys(on).filter(m => on[m]), n].join("+"));
+}, true);
+addEventListener("keyup", e => {
+  if (!recording) return;
+  e.preventDefault(); e.stopImmediatePropagation();
+  if (e.code === "PrintScreen") return recorded([...held, "printscreen"].join("+"));
+  if (MODS[e.code] && held.size) recorded([...held].join("+")); // a modifier on its own, e.g. Shift to sprint
+}, true);
+function nextShortcut() {
+  const from = POS.indexOf(sel), next = [...POS.slice(from + 1), ...POS.slice(0, from)].find(p => !scene.keys[p]);
+  if (!next) return toast("This screen is full.");
+  select(next); OWN[0].run();
+}
+
+// ---------- dialogs ----------
+const dlg = $("#dlg");
+function dialog(title, body, slim) {
+  dlg.className = slim ? "slim" : "";
+  dlg.replaceChildren(h("div", {class: "pad"}, h("h2", null, title), h("button", {class: "quiet", "aria-label": "Close", onclick: () => dlg.close()}, ic("E8BB"))), h("div", {class: "body"}, body));
+  if (!dlg.open) dlg.showModal();
+}
+dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
+
+const addDialog = guard(async () => {
+  dialog("Add a screen", h("p", {class: "dim"}, "Loading your games…"));
+  const g = await api("/easy/gallery");
+  const add = guard(async (kind, id, name) => {
+    const before = scenes.map(s => s.id), r = await api("/easy/screens", {kind, id, name});
+    dlg.close(); await loadScenes(); await open(r.id, {force: true});
+    if (!before.includes(r.id)) { remember(r.id, null, scene); toast("Screen added", "Undo", undo); }
+    if (kind === "blank") { $("#name").focus(); $("#name").select(); }
+  });
+  const list = h("div", {class: "tiles"}), find = h("input", {placeholder: "Search games and apps", "aria-label": "Search games and apps"});
+  const fill = () => {
+    const q = find.value.toLowerCase(), hit = n => n.toLowerCase().includes(q);
+    const tile = (kind, id, name, icon, tag) => h("button", {class: "item", onclick: () => add(kind, id)}, pic(icon.startsWith("steam:") ? {image: icon} : {icon}), h("span", {class: "nm"}, name, tag && h("div", {class: "tag"}, tag)));
+    list.replaceChildren(...g.games.filter(x => hit(x.name)).map(x => tile("game", x.id, x.name, x.icon, x.screen ? "On your deck" : x.ready_made ? "Keys already set up" : "")),
+      ...(q ? (pc?.apps || []).filter(x => hit(x.name)).slice(0, 30).map(x => tile("app", x.key.icon.slice(4), x.name, x.key.icon)) : []));
+    if (!list.children.length) list.append(h("p", {class: "dim"}, q ? "No results. If it's installed somewhere unusual, add an empty screen and link it to the program." : "No games found. Type an app's name to find it."));
+  };
+  find.oninput = fill; fill();
+  dialog("Add a screen", [
+    h("div", {class: "row wrap"}, h("button", {onclick: () => add("blank")}, ic("E710"), "Empty screen"),
+      h("button", {onclick: pageDialog}, ic("E8A7"), `Page ${nextPage().n} for ${pageBase(scene)}`),
+      h("button", {onclick: () => choose(".m18,.json", importFile)}, ic("E8E5"), "Open a screen file")),
+    h("h3", null, "For a game or app"), h("p", {class: "dim small", style: "margin:-6px 0 10px"}, "The deck switches to it while you use the game or app. To add an app, type its name."), find, h("div", {style: "height:10px"}), list,
+    h("h3", null, "Ready-made screens"), h("div", {class: "cards"}, g.ready.map(r => h("button", {class: "card", onclick: () => add("ready", r.id)},
+      h("img", {alt: "", loading: "lazy", src: `/api/easy/gallery/${r.id}.png`}), h("span", null, h("b", null, r.name), r.installed && h("span", {class: "on-deck"}, "On your deck"), h("span", {class: "dim small"}, r.description)))))]);
+});
+const importFile = guard(async f => {
+  let pack; try { pack = JSON.parse(await f.text()); } catch { throw new Error("That file isn't an M18 Deck screen."); }
+  const r = await api("/easy/import", pack); dlg.close(); await loadScenes(); await open(r.id, {force: true});
+  toast(r.left_out ? `Screen added. ${r.left_out} key${r.left_out > 1 ? "s" : ""} left out for safety.` : "Screen added");
+});
+
+/** Page 2 (3, 4...) of the current screen. The right button opens it. On a screen in the Previous / Next
+    order that button already goes to the next screen, so there a new key opens it. */
+const pageBase = s => s.name.replace(/ page \d+$/, "").slice(0, 32);
+function nextPage() { const base = pageBase(scene); let n = 2; while (scenes.some(s => s.name === `${base} page ${n}`)) n++; return {base, n}; }
+function pageDialog() {
+  const parent = sid, {base, n} = nextPage(), byKey = mainIds.includes(sid), free = POS.find(p => !scene.keys[p]), title = `${base} page ${n}`;
+  if (byKey && !free) return dialog(`Add page ${n}`, h("p", null, `Page ${n} needs a key on ${scene.name} to open it, and every key is in use. Delete one, then try again.`), true);
+  const add = copy => guard(async () => {
+    dlg.close(); await saving;
+    const {id} = await api("/easy/screens", {kind: "blank", name: title});
+    let at = parent; // the right button adds to the end: page 2, page 3...
+    if (!byKey) for (const seen = new Set(); !seen.has(at);) { seen.add(at); const x = scenes.find(s => s.id === at)?.next; if (x && scenes.some(s => s.id === x)) at = x; }
+    const was = await api("/scenes/" + at), now = clone(was);
+    if (byKey) now.keys[free] = {label: `Page ${n}`, icon: "fluent:E8A7", icon_color: "teal", action: {type: "scene", scene: id}};
+    else now.aux = {...now.aux, right: {label: "More ▶", press: {type: "scene", scene: id}}};
+    const page = {name: title, defaults: clone(scene.defaults) || {bg: "#000000"}, ...(scene.led_color ? {led_color: scene.led_color} : {}), rotation: false,
+      aux: {left: {label: "◀ Back", press: {type: "scene", scene: at}}}, keys: copy ? clone(scene.keys) : {}};
+    await put(id, page); await put(at, now); bump(id); bump(at);
+    remember(id, null, page); remember(at, was, now);
+    await loadScenes(); await open(id, {force: true});
+    toast(`Page ${n} added`, "Undo", async () => { await undo(); await undo(); });
+  });
+  dialog(`Add page ${n} to ${base}`, [h("p", null, byKey ? `Adds a “Page ${n}” key to ${scene.name} that opens it. The deck's left button goes back.` : "On the deck, the right button opens it and the left button goes back."),
+    h("div", {class: "row", style: "margin-top:20px"}, h("button", {class: "main", onclick: add(false)}, "Empty page"), h("button", {onclick: add(true)}, "Copy of this page"))], true);
+}
+let autoT;
+const autoDialog = guard(async () => {
+  const bound = h("div", {class: "list"}), openList = h("div", {class: "tiles"}), games = h("div", {class: "tiles"});
+  const draw = () => {
+    const chip = (name, fn) => h("div", {class: "row"}, h("span", {style: "flex:1"}, name), h("button", {onclick: async () => { await change(fn); draw(); loadScenes(); }}, "Remove"));
+    bound.replaceChildren(...(scene.games || []).map(g => chip(nameOfGame(g), s => s.games = s.games.filter(x => x !== g))),
+      ...(scene.apps || []).map(a => chip(nameOfApp(a), s => s.apps = s.apps.filter(x => x !== a))));
+    if (bound.children.length) bound.prepend(h("h3", null, "Linked to"));
+  };
+  const add = (f, v) => async () => { await change(s => { s[f] = [...new Set([...(s[f] || []), v])]; }); draw(); loadScenes(); dlg.scrollTop = 0; };
+  const refresh = async () => { if (!dlg.open) return clearInterval(autoT);
+    const l = await api("/easy/open-programs"); l.forEach(p => appNames[p.exe] = p.name); const now = JSON.stringify(l); if (now === openList.dataset.now) return; openList.dataset.now = now; draw(); openList.replaceChildren(...l.map(p => h("button", {class: "item", onclick: add("apps", p.exe)}, pic({icon: p.icon}), h("span", {class: "nm"}, p.name)))); };
+  draw(); games.replaceChildren(...(pc?.games || []).map(x => h("button", {class: "item", onclick: add("games", x.id)}, pic(x.key), h("span", {class: "nm"}, x.name))));
+  dialog(`Link “${scene.name}” to a game or app`, [h("p", {class: "dim"}, "The deck shows this screen while the game or app is in front."), bound,
+    games.children.length ? [h("h3", null, "Your games"), games] : [],
+    h("h3", null, "Programs open now"), h("p", {class: "dim small", style: "margin:-6px 0 8px"}, "Not listed? Start the program and it appears here."), openList].flat());
+  clearInterval(autoT); refresh(); autoT = setInterval(() => refresh().catch(() => {}), 2000);
+});
+
+function cityBox(done) {
+  const out = h("div", {class: "list"}), i = h("input", {placeholder: info.ha ? "Using Home Assistant. Type a city to change" : "Type your city", "aria-label": "City", value: info.weather?.place || "", onfocus: e => e.target.select()});
+  let t; i.oninput = () => { clearTimeout(t); t = setTimeout(guard(async () => {
+    if (i.value.trim().length < 2) return out.replaceChildren();
+    const l = await api("/easy/places?name=" + encodeURIComponent(i.value));
+    out.replaceChildren(...(l.length ? l.map(p => h("button", {type: "button", class: "item", onclick: guard(async () => { await patch({weather: p}); info.weather = {...info.weather, ...p}; i.value = p.place; out.replaceChildren(); toast("Weather set to " + p.place); done?.(); })}, p.place)) : [h("p", {class: "dim small"}, "No city found.")]));
+  }), 350); };
+  return h("div", null, i, out);
+}
+const patch = async p => { settings = await api("/settings", p, "PATCH"); return settings; };
+function ask(title, text, label, fn) {
+  dialog(title, [h("p", null, text), h("div", {class: "row", style: "margin-top:20px"}, h("button", {class: "main", onclick: guard(async e => { e.target.disabled = true; try { await fn(); } finally { e.target.disabled = false; } })}, label), h("button", {onclick: settingsDialog}, "Cancel"))], true);
+}
+/** Save the whole deck, load it back, or start over with what a new install has. */
+function backupBox() {
+  const list = h("div", {class: "list"}), name = h("input", {maxlength: 60, placeholder: "Name (optional)", "aria-label": "Backup name"});
+  const when = t => new Date(t * 1000).toLocaleString([], {month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit"});
+  const reload = () => { onbeforeunload = null; location.reload(); };
+  const draw = l => list.replaceChildren(...l.map(b => h("div", {class: "line"}, h("span", {class: "nm", style: "flex:1;min-width:0;padding:6px 0"}, b.name, h("div", {class: "dim small"}, `${when(b.time)}, ${b.screens} screen${b.screens === 1 ? "" : "s"}${b.auto ? ", saved automatically" : ""}`)),
+    h("button", {"aria-label": "Load " + b.name, onclick: () => ask(`Load “${b.name}”?`, "This replaces everything on your deck: screens, keys and settings. Your deck as it is now is saved under Backups first.", "Load backup", async () => { await saving; await api(`/easy/backups/${b.id}/load`, undefined, "POST"); reload(); })}, "Load"),
+    h("button", {class: "quiet del", title: "Delete backup", "aria-label": "Delete " + b.name, onclick: () => ask(`Delete “${b.name}”?`, "This can't be undone.", "Delete backup", async () => { await api("/easy/backups/" + b.id, undefined, "DELETE"); settingsDialog(); })}, ic("E74D")))));
+  api("/easy/backups").then(draw).catch(e => toast(e.message));
+  return h("div", null, h("p", {class: "dim small", style: "margin-bottom:8px"}, "Saves every screen, key and setting."),
+    h("form", {class: "row", onsubmit: guard(async e => { e.preventDefault(); await saving; draw(await api("/easy/backups", {name: name.value})); name.value = ""; toast("Backup saved"); })}, name, h("button", {class: "main"}, "Save backup")),
+    h("div", {style: "height:8px"}), list,
+    h("div", {class: "set", style: "border-top:1px solid var(--line);margin-top:8px"}, h("div", null, "Start over", h("div", {class: "dim small"}, "Go back to the screens of a new install")),
+      h("button", {onclick: () => ask("Start over?", "Your deck goes back to the basic Home, Apps and Games screens. Your deck as it is now is saved first. To get it back, open Settings and load it under Backups.", "Start over", async () => { await saving; await api("/easy/start-over", undefined, "POST"); reload(); })}, "Start over")));
+}
+const settingsDialog = guard(async () => {
+  info = await api("/easy/status"); settings = await api("/settings");
+  const set = (t, d, c) => h("label", {class: "set"}, h("div", null, t, d && h("div", {class: "dim small"}, d)), c);
+  const check = (on, fn) => h("input", {type: "checkbox", checked: on, onchange: guard(e => fn(e.target.checked))});
+  dialog("Settings", [
+    h("h3", null, "City for the weather"), cityBox(() => pictures()), h("div", {style: "height:10px"}),
+    seg([["F", "°F"], ["C", "°C"]], settings.weather?.unit, guard(async v => { await patch({weather: {unit: v}}); settingsDialog(); })),
+    h("h3", null, "Deck"),
+    set("Home screen", "Where the deck's middle button goes", h("select", {"aria-label": "Home screen", onchange: guard(e => setHome(e.target.value))}, scenes.map(s => h("option", {value: s.id, selected: s.id === info.home}, s.name)))),
+    set("Switch screens for games and apps", "Shows a linked screen while its game or app is in front", check(state.auto_switch, async v => { await api("/auto/" + v, undefined, "POST"); state.auto_switch = v; deckLayout(); })),
+    set("Dim the deck when unused", null, h("select", {onchange: guard(e => patch({idle: {after_min: +e.target.value}}))}, [[0, "Never"], [10, "After 10 min"], [30, "After 30 min"], [60, "After 1 hour"]].map(([v, t]) => h("option", {value: v, selected: v === settings.idle?.after_min}, t)))),
+    info.autostart !== null && set("Start with Windows", null, check(info.autostart, v => api("/easy/autostart/" + v, undefined, "POST"))),
+    h("h3", null, "Backups"), backupBox(),
+    ...(info.plugins.length ? [h("h3", null, "Add-ons"), ...info.plugins.map(p => h("p", {class: p.ok ? "" : "dim"}, p.file + (p.ok ? "" : ": " + p.error)))] : []),
+    h("p", {style: "margin-top:16px;display:flex;gap:18px"}, info.addons && h("button", {class: "link small", onclick: guard(async () => { const l = await api("/easy/plugins/reload", undefined, "POST"); lib = await api("/easy/library"); panel(); await settingsDialog(); toast(l.length ? `${l.filter(p => p.ok).length} of ${l.length} add-ons loaded` : "No add-ons in the plugins folder"); })}, "Reload add-ons"), h("a", {href: "/advanced", class: "dim small"}, "Advanced editor")),
+  ].filter(Boolean), true);
+});
+function welcome() {
+  dialog("Welcome to M18 Deck", [h("p", null, "You have a Home screen, your apps, and your games. For more, choose Add a screen."),
+    h("p", {style: "margin-top:12px"}, "Click a key to change it, or drag it to move it. Changes save automatically."),
+    h("p", {style: "margin-top:12px"}, "The left and right round buttons step through your screens in the order shown along the top. The middle one goes home."),
+    h("h3", null, "City for the weather (optional)"), cityBox(() => pictures()),
+    h("div", {style: "margin-top:20px"}, h("button", {class: "main", onclick: () => dlg.close()}, "Start"))], true);
+  dlg.addEventListener("close", guard(() => patch({welcomed: true})), {once: true});
+}
+
+function screenMenu(e) {
+  const r = e.currentTarget.getBoundingClientRect(), m = (t, fn, off) => h("button", {role: "menuitem", disabled: off, onclick: () => { hideMenu(); fn(); }}, t);
+  const inRing = scene.rotation !== false;
+  menu(r.left, r.bottom + 4,
+    m(sid === info.home ? "This is the home screen" : "Make this the home screen", makeHome, sid === info.home),
+    m("Link to a game or app", autoDialog),
+    m(nextPage().n > 2 ? "Add another page" : "Add a second page", pageDialog),
+    m("Rename", () => { $("#name").focus(); $("#name").select(); }),
+    mainIds.includes(sid) && m("Move left", () => shift(-1), mainIds[0] === sid), mainIds.includes(sid) && m("Move right", () => shift(1), mainIds.at(-1) === sid),
+    m("Make a copy", guard(async () => { const {id} = await api("/easy/screens", {kind: "blank", name: scene.name + " copy"}); await put(id, {...clone(scene), name: scene.name + " copy", apps: [], games: []}); await loadScenes(); await open(id, {force: true}); remember(id, null, scene); })),
+    m("Save as a file to share", guard(async () => { const p = await api("/easy/export/" + sid), a = h("a", {href: URL.createObjectURL(new Blob([JSON.stringify(p)])), download: scene.name.replace(/[^\w -]/g, "") + ".m18"}); a.click();
+      toast("Saved to Downloads." + (p.left_out ? ` ${p.left_out} key${p.left_out > 1 ? "s" : ""} left out because they only work on this PC.` : "")); })),
+    m(inRing ? "Skip with Previous / Next" : "Include with Previous / Next", async () => { await change(s => { if (inRing) s.rotation = false; else delete s.rotation; }); await loadScenes(); }, sid === info.home),
+    m("Delete screen", guard(async () => { const old = clone(scene), id = sid; await put(id, null); remember(id, old, null); await loadScenes(); await open(info.home); toast("Screen deleted", "Undo", undo); }), sid === info.home));
+}
+
+// ---------- live link with the deck ----------
+let seenPick = null, lastInfo = 0;
+async function poll() {
+  if (document.hidden) return;
+  const e = epoch;
+  try {
+    const s = await api("/state");
+    if (e !== epoch) return;
+    const moved = s.current !== state.current; state = s;
+    if (!s.connected && !s.demo && Date.now() - lastInfo > 4000) { lastInfo = Date.now(); info = await api("/easy/status"); }
+    status(); bottomButtons();
+    if (seenPick !== null && s.picked.seq !== seenPick && s.picked.pos && !dlg.open) select(s.picked.pos);
+    seenPick = s.picked.seq;
+    if (moved && s.current !== sid && !typing() && !dlg.open && !recording) { await loadScenes(); await open(s.current, {show: false}); }
+    if (document.activeElement !== $("#bright")) $("#bright").value = s.brightness;
+    if ($("#pick").checked) api("/easy/pick/true", undefined, "POST").catch(() => {});
+  } catch { $("#status").className = ""; $("#status").textContent = "Not running"; banner("M18 Deck isn't running. Start it from the Start menu."); }
+}
+function status() {
+  const ok = state.connected, st = $("#status");
+  st.className = ok ? "ok" : ""; st.textContent = ok ? "Deck connected" : state.demo ? "Demo" : "Deck not connected";
+  $("#pickrow").hidden = !ok;
+  if (ok || state.demo) return banner();
+  if (info.vendor_running) return banner("The StreamDock app is using your deck. Close it now, then uninstall it so it can't start again.", "Close StreamDock", guard(async () => { await api("/easy/close-vendor", undefined, "POST"); }));
+  banner("Plug in your M18. You can still edit your screens.");
+}
+function banner(text, label, fn) { const b = $("#banner"); b.hidden = !text; if (text && b.dataset.t !== text) { b.dataset.t = text; b.replaceChildren(h("span", null, text), label ? h("button", {onclick: fn}, label) : ""); } if (!text) b.dataset.t = ""; }
+
+// ---------- wiring ----------
+$("#add").onclick = addDialog;
+$("#strip").addEventListener("wheel", e => { if (!e.deltaX && !e.shiftKey) { e.currentTarget.scrollLeft += e.deltaY; e.preventDefault(); } }, {passive: false}); $("#undo").onclick = undo; $("#redo").onclick = redo;
+$("#settings").onclick = settingsDialog; $("#more").onclick = e => { e.stopPropagation(); screenMenu(e); };
+$("#name").oninput = e => { const v = e.target.value.trim(); if (v) change(s => s.name = v, "name", true).then(loadScenes); };
+$("#name").onblur = () => $("#name").value = scene.name;
+$("#name").onkeydown = e => { if (e.key === "Enter") e.target.blur(); };
+$("#bright").onchange = guard(e => api("/brightness/" + e.target.value, undefined, "POST"));
+$("#ledbright").onchange = guard(async e => { const v = +e.target.value; await api("/led/brightness/" + v, undefined, "POST"); settings.led = {...settings.led, brightness: v}; });
+$("#ledcolor").onclick = ledMenu;
+$("#pick").onchange = guard(e => api("/easy/pick/" + e.target.checked, undefined, "POST"));
+addEventListener("click", e => { if (e.target.isConnected && !e.target.closest("#menu")) hideMenu(); });
+addEventListener("dragover", e => e.preventDefault()); addEventListener("drop", e => e.preventDefault());
+addEventListener("keydown", e => {
+  if (typing() || dlg.open) return;
+  const c = e.ctrlKey || e.metaKey, k = e.key.toLowerCase();
+  if (c && k === "z") { e.preventDefault(); e.shiftKey ? redo() : undo(); }
+  else if (c && k === "y") { e.preventDefault(); redo(); }
+  else if (c && k === "c") copyKey();
+  else if (c && k === "v") pasteKey();
+  else if (e.key === "Delete" && sel) clearKey();
+  else if (e.key === "Escape") { hideMenu(); sel = null; form = null; view = "library"; deckLayout(); panel(); }
+  else if (e.key.startsWith("Arrow") && document.activeElement.classList.contains("key")) {
+    e.preventDefault(); const i = POS.indexOf(sel || "r0c0") + {ArrowUp: -5, ArrowDown: 5, ArrowLeft: -1, ArrowRight: 1}[e.key];
+    if (POS[i]) { select(POS[i]); document.querySelector(`.key[data-p=${POS[i]}]`).focus(); }
+  } else if (!c && !e.altKey && k.length === 1 && /\S/.test(k) && view === "library") $("#q")?.focus(); // just start typing to search
+});
+const redrawLibrary = () => { if (view !== "library" || form) return; if (typing() && $("#results")) results($("#results")); else panel(); };
+const loadHa = async () => {
+  if (!info.ha) return;
+  haError = "";
+  try { ha = (await api("/easy/ha")).map(s => ({...s, items: s.items.map(i => ({...i, note: i.words.split(" ").pop()}))})); } catch (e) { haError = e.message; }
+  redrawLibrary();
+};
+const loadPc = guard(async () => {
+  pc = await api("/easy/pc");
+  if (view === "library" && !form && !typing()) panel(); else if ($("#results")) results($("#results"));
+  deckLayout();
+});
+guard(async () => {
+  [lib, info, state, settings] = await Promise.all([api("/easy/library"), api("/easy/status"), api("/state"), api("/settings")]);
+  scenes = (await api("/scenes")).scenes;
+  $("#recolor").append(...[...accents()].map(([v, c, n]) => h("button", {title: `Make all keys ${n}`, "aria-label": `Make all keys ${n}`, style: `background:${c};width:22px;height:22px`,
+    onclick: () => { change(s => { for (const k of Object.values(s.keys)) if (isText(k)) k.fg = c; else if (k.icon?.startsWith("fluent:") || isWeather(k)) k.icon_color = v; }); toast("Colors changed", "Undo", undo); }})));
+  await open(state.current, {show: false, force: true});
+  mine = await api("/easy/my-keys").catch(e => (toast(e.message), []));
+  panel(); status(); loadPc(); loadHa();
+  if (!info.welcomed) welcome();
+  setInterval(poll, 1000); setInterval(() => { if (!document.hidden && scene && Object.values(scene.keys).some(k => k.widget)) pictures(); }, 2000);
+  document.addEventListener("visibilitychange", poll);
+})();
+</script>
+</body>
+</html>

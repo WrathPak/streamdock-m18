@@ -1,0 +1,167 @@
+{
+ "name": "Path of Exile 2",
+ "description": "Zone, level, deaths, Divine price, game panels and websites.",
+ "apps": [
+  "pathofexilesteam.exe",
+  "pathofexile.exe"
+ ],
+ "led_color": "#b45309",
+ "defaults": {
+  "bg": "#000000"
+ },
+ "keys": {
+  "r0c0": {
+   "widget": {
+    "type": "poe2",
+    "show": "zone"
+   },
+   "label_pos": "middle",
+   "font_size": 12,
+   "fg": "#ffffff"
+  },
+  "r0c1": {
+   "widget": {
+    "type": "poe2",
+    "show": "time"
+   },
+   "label_pos": "middle",
+   "font_size": 18,
+   "fg": "#38bdf8"
+  },
+  "r0c2": {
+   "widget": {
+    "type": "poe2",
+    "show": "level"
+   },
+   "action": {
+    "type": "poe2_xp"
+   },
+   "label_pos": "middle",
+   "font_size": 24,
+   "fg": "#4ade80"
+  },
+  "r0c3": {
+   "widget": {
+    "type": "poe2",
+    "show": "deaths"
+   },
+   "label_pos": "middle",
+   "font_size": 24,
+   "fg": "#f87171"
+  },
+  "r0c4": {
+   "widget": {
+    "type": "poe2",
+    "show": "divine"
+   },
+   "label_pos": "middle",
+   "font_size": 15,
+   "fg": "#fbbf24",
+   "action": {
+    "type": "url",
+    "url": "https://poe.ninja/poe2/economy"
+   }
+  },
+  "r1c0": {
+   "label": "Inventory",
+   "icon": "fluent:E7B8",
+   "icon_color": "amber",
+   "action": {
+    "type": "hotkey",
+    "keys": "i",
+    "app": "pathofexile"
+   }
+  },
+  "r1c1": {
+   "label": "Character",
+   "icon": "fluent:E77B",
+   "icon_color": "sky",
+   "action": {
+    "type": "hotkey",
+    "keys": "c",
+    "app": "pathofexile"
+   }
+  },
+  "r1c2": {
+   "label": "Passives",
+   "icon": "fluent:E9D9",
+   "icon_color": "green",
+   "action": {
+    "type": "hotkey",
+    "keys": "p",
+    "app": "pathofexile"
+   }
+  },
+  "r1c3": {
+   "label": "Skills",
+   "icon": "fluent:E945",
+   "icon_color": "violet",
+   "action": {
+    "type": "hotkey",
+    "keys": "g",
+    "app": "pathofexile"
+   }
+  },
+  "r1c4": {
+   "label": "World",
+   "icon": "fluent:E707",
+   "icon_color": "teal",
+   "action": {
+    "type": "hotkey",
+    "keys": "u",
+    "app": "pathofexile"
+   }
+  },
+  "r2c0": {
+   "label": "Market",
+   "icon": "fluent:E719",
+   "icon_color": "amber",
+   "action": {
+    "type": "hotkey",
+    "keys": "slash",
+    "app": "pathofexile"
+   }
+  },
+  "r2c1": {
+   "label": "Social",
+   "icon": "fluent:E716",
+   "icon_color": "pink",
+   "action": {
+    "type": "hotkey",
+    "keys": "j",
+    "app": "pathofexile"
+   }
+  },
+  "r2c2": {
+   "label": "Trade",
+   "icon": "fluent:E8AB",
+   "icon_color": "orange",
+   "action": {
+    "type": "url",
+    "url": "https://www.pathofexile.com/trade2"
+   }
+  },
+  "r2c3": {
+   "label": "Wiki",
+   "icon": "fluent:E82D",
+   "icon_color": "blue",
+   "action": {
+    "type": "url",
+    "url": "https://www.poe2wiki.net/"
+   }
+  },
+  "r2c4": {
+   "label": "Builds",
+   "icon": "fluent:E9D2",
+   "icon_color": "teal",
+   "action": {
+    "type": "url",
+    "url": "https://poe.ninja/poe2/builds"
+   }
+  }
+ },
+ "games": [
+  "steam:2694490"
+ ],
+ "cover": "steam:2694490"
+}
