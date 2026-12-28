@@ -39,10 +39,9 @@ The Star Citizen and Path of Exile 2 buttons are set to the binds I use, so chan
 
 Works with [fastrecord](https://github.com/WrathPak/fastrecord), my replay buffer. You get a button that shows how much is buffered and saves a clip when you hit it.
 
-1. In fastrecord's tray menu, click Copy API URL.
-2. Click an empty button in M18 Deck and pick any button from the list, then open Advanced.
-3. Set Press to Web request, with `http://127.0.0.1:7878/api/save?token=YOURTOKEN` as the address.
-4. Set Live display to FastRecord status and paste the same token.
+1. Click an empty button in M18 Deck and pick any button from the list, then open Advanced.
+2. In fastrecord's settings, go to Phone and copy the Save clip address. Set Press to Web request and paste it in.
+3. Copy the Token from the same page. Set Live display to FastRecord status and paste it in.
 
 ## home assistant
 
