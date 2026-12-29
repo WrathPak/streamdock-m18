@@ -19,7 +19,7 @@ os.environ.update(M18DECK_DATA=TMP, M18DECK_DEMO="1")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from m18deck import apps, backup, games, ha_library, mykeys, paths, plugins, share, starter, steam, weather, web  # noqa: E402
+from m18deck import actions, apps, backup, games, ha_library, mykeys, paths, plugins, share, starter, steam, weather, web  # noqa: E402
 from m18deck.engine import Engine  # noqa: E402
 from m18deck.store import Store  # noqa: E402
 
@@ -34,6 +34,124 @@ api = TestClient(web.create_app(engine), base_url="http://127.0.0.1")
 def game(gid, path, exes=()):
     return {"id": gid, "name": gid, "path": path, "exes": list(exes), "store": "x", "launch": {"type": "none"},
             "icon": "fluent:game", "_dirs": {games._norm(path) + os.sep}}
+
+
+class Poe2Character(unittest.TestCase):
+    """Names are made up. The log never says who logged in, so it has to be worked out."""
+    def setUp(self):
+        self.s, self.n = self.fresh(), 0
+
+    @staticmethod
+    def fresh(picks=None, no=None):
+        from m18deck.poe2 import LogState
+        return LogState({} if picks is None else picks, set() if no is None else no)
+
+    def feed(self, *events, into=None):
+        for e in events:
+            self.n += 1
+            kind, *a = e.split()
+            tail = {"login": "Async connecting to dal.login.pathofexile2.com:21268",
+                    "area": 'Generating level {1} area "{0}" with seed 1', "up": ": {0} (Witch) is now level {1}",
+                    "dies": ": {0} has been slain.", "joins": ": {0} has joined the area."}[kind].format(*a)
+            line = f"2026/01/01 {self.n // 3600:02}:{self.n // 60 % 60:02}:{self.n % 60:02} 123 abc [INFO Client 1] {tail}"
+            self.log = getattr(self, "log", []) + [line]
+            (into or self.s).feed(line)
+
+    def two(self):
+        self.feed("login", "area G1_1 1", "up Ann 2", "area G2_town 32", "up Ann 30",
+                  "login", "area G1_1 1", "up Bob 2", "dies Bob", "area G1_town 15")
+
+    def test_area_tells_who_it_is(self):
+        self.two()
+        self.assertEqual((self.s.character, self.s.level, self.s.deaths), ("Bob", 2, 1))
+        self.feed("login")
+        self.assertEqual((self.s.character, self.s.level), ("", 0))
+        self.feed("area G2_town 32")
+        self.assertEqual((self.s.character, self.s.level, self.s.deaths, self.s.asking), ("Ann", 30, 0, False))
+        self.feed("login", "area G1_town 15")
+        self.assertEqual(self.s.character, "Bob")
+
+    def test_same_place_or_unknown_place_asks(self):
+        self.two()
+        self.feed("area G2_town 32", "login", "area G2_town 32")
+        self.assertTrue(self.s.asking)
+        self.assertEqual(sorted(self.s.likely), ["Ann", "Bob"])
+        self.s.pick("Ann")
+        self.assertEqual((self.s.character, self.s.asking), ("Ann", False))
+        self.feed("login", "area G9_9 60")
+        self.assertTrue(self.s.asking)
+        self.feed("up Bob 3")  # a level-up of your own character answers it
+        self.assertEqual((self.s.character, self.s.level, self.s.asking), ("Bob", 3, False))
+
+    def test_party_members_never_take_over(self):
+        self.two()
+        self.feed("up Stranger 90", "dies Stranger")
+        self.assertEqual((self.s.character, self.s.deaths), ("Bob", 1))
+        self.feed("login", "area G9_9 60", "joins Guest", "up Guest 50", "up Stranger 91")
+        self.assertTrue(self.s.asking)
+        self.assertEqual([c.name for c in self.s.options()], ["Bob", "Ann", "Stranger"])
+        self.s.pick("")  # not listed: the next new name is the player, but not someone who joined
+        self.feed("up Guest 51")
+        self.assertEqual(self.s.character, "")
+        self.feed("up Cat 60")
+        self.assertEqual((self.s.character, self.s.level), ("Cat", 60))
+
+    def test_wrong_guess_corrected_by_hand(self):
+        self.two()
+        self.feed("login", "area G2_town 32", "area G2_1 16")
+        self.assertEqual(self.s.character, "Ann")
+        self.s.pick("Bob")
+        self.assertEqual(self.s.chars["Ann"].area, ("G2_town", 32))
+        self.assertEqual(self.s.chars["Bob"].area, ("G2_1", 16))
+
+    def test_removed_and_restart(self):
+        self.two()
+        self.feed("login", "area G9_9 60")
+        self.s.pick("Ann")
+        self.feed("area G3_1 40", "login", "area G3_1 40")
+        self.assertEqual(self.s.character, "Ann")
+        again = self.fresh(self.s.picks)
+        for line in self.log:
+            again.feed(line)
+        self.assertEqual(again.chars, self.s.chars)
+        self.assertEqual((again.character, again.asking), ("Ann", False))
+        self.s.forget("Bob")
+        self.feed("up Bob 9")
+        self.assertNotIn("Bob", [c.name for c in self.s.options()])
+
+    def test_deck_asks_and_goes_back(self):
+        self.two()
+        self.feed("login", "area G9_9 60")
+        tail = mock.Mock(state=self.s)
+        starter.add(engine.store, "path-of-exile-2")
+        with mock.patch.object(engine.poe2, "log_state", lambda: self.s), mock.patch.object(engine.poe2, "_tail", tail), \
+                mock.patch.object(engine, "running_exes", lambda: {"pathofexilesteam.exe"}):
+            engine.show_scene("path-of-exile-2")
+            normal = engine.scene_keys("path-of-exile-2")
+            keys = engine.visible_keys()
+            self.assertEqual({p: k["label"] for p, k in keys.items()},
+                             {"r0c1": "SELECT", "r0c2": "YOUR", "r0c3": "CHAR", "r1c1": "Bob", "r1c2": "Ann", "r1c3": "Not\nlisted"})
+            actions.run_action(engine._key_def("r1c2")[0], engine)
+            self.assertEqual(self.s.character, "Ann")
+            self.assertEqual(engine.visible_keys(), normal)
+            actions.run_action(engine._key_def("r0c2")[1], engine)  # hold Level
+            self.assertEqual(engine.visible_keys()["r0c1"]["label"], "SELECT")
+            engine.home()
+            self.assertNotIn("SELECT", [k.get("label") for k in engine.visible_keys().values()])
+            engine.show_scene("path-of-exile-2")
+            self.assertEqual(engine.visible_keys(), normal)
+
+    def test_layout_is_centered(self):
+        from m18deck.engine import char_keys
+        for n in range(0, 12):
+            s = self.fresh()
+            for i in range(n):
+                s._play(f"C{i}")
+            keys = char_keys(s)
+            self.assertEqual(len(keys), 3 + min(n, 9) + 1)
+            for row in "12":
+                cols = sorted(int(p[3]) for p in keys if p[1] == row)
+                self.assertEqual(cols, sorted(4 - c for c in cols))
 
 
 class NothingPersonal(unittest.TestCase):

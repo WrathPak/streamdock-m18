@@ -35,6 +35,8 @@ First run makes you a home screen, your apps and your installed games, most play
 
 The Star Citizen and Path of Exile 2 buttons are set to the binds I use, so change them if yours are different. PoE2 info comes from the game's log file, and every button press does one thing in game. No macros.
 
+Got more than one PoE2 character? It works out which one you're on. If it can't tell it asks on the deck, just press your character. Got it wrong? Hold Level and pick the right one.
+
 ## fastrecord
 
 Works with [fastrecord](https://github.com/WrathPak/fastrecord), my replay buffer. You get a button that shows how much is buffered and saves a clip when you hit it.

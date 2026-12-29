@@ -571,7 +571,7 @@ function describe(a) {
     case "thermostat": return `Turns the thermostat ${a.step > 0 ? "up" : "down"} ${Math.abs(a.step || 1)}°`;
   }
   const all = lib.sections.flatMap(s => s.items), hit = all.find(i => same(i.key.action, a)) || all.find(i => i.key.action?.type === a.type);
-  return hit?.name || ({poe2_xp: "Reads your XP bar", http: "Sends a web request", shell: "Runs a command", focus: "Switches to an app", led: "Changes the light strip", brightness: "Changes the deck's brightness"}[a.type] || lib.actions[a.type]?.desc.split(/[.(]/)[0] || "Needs an add-on that isn't loaded");
+  return hit?.name || ({poe2_xp: "Reads your XP bar", poe2_char: "Opens the character screen", http: "Sends a web request", shell: "Runs a command", focus: "Switches to an app", led: "Changes the light strip", brightness: "Changes the deck's brightness"}[a.type] || lib.actions[a.type]?.desc.split(/[.(]/)[0] || "Needs an add-on that isn't loaded");
 }
 
 // ---------- right panel ----------
@@ -684,7 +684,7 @@ function liveText(k) {
     case "ha_state": return "Shows a value from Home Assistant, and changes when it changes there.";
     case "fastrecord": return "Shows how many minutes FastRecord has ready to save. Off means it isn't recording, and Saved means a clip was just saved.";
     case "poe2": return {zone: "Shows the area you're in and its level, from the game's log file. Blank when the game is closed.", time: "Shows how long you've been in this area. Starts over when you change areas.",
-      level: "Shows your character's level, from the game's log file. The green border is your XP, and it only updates when you press this button.", deaths: "Shows your character's deaths, from the game's log file.",
+      level: "Shows your character's level, from the game's log file. The green border is your XP, and it only updates when you press this button. If the deck can't tell which character you're on, it asks. Press and hold this button to change it.", deaths: "Shows your character's deaths, from the game's log file. If the deck can't tell which character you're on, it asks. Press and hold this button to change it.",
       divine: "Shows what a Divine Orb is worth in Exalted (ex) and Chaos (c), from poe.ninja, updated every 30 minutes."}[w.show || "zone"];
   }
   return "The text or picture on this button updates on its own.";
@@ -772,7 +772,7 @@ const TYPES = {
   audio_output: ["Switch speakers / headset"], mic: ["Microphone mute"], brightness: ["Deck brightness", "Fill in one of these."], led: ["Light strip", "Fill in the ones you want to change."], scene: ["Open a screen", "The Go back button returns from it."],
   back: ["Go back"], home: ["Home screen"], base: ["Switch to a screen", "Like Open a screen, but Go back doesn't return."], base_next: ["Next screen"], base_prev: ["Previous screen"], toggle_auto: ["Turn screen switching on or off", "For games and apps."],
   shell: ["Run a command", "Runs with no window."], http: ["Web request"], system: ["Lock, sleep or screen off"], thermostat: ["Thermostat", "Home Assistant thermostat."], ha_service: ["Home Assistant action"],
-  multi: ["Several steps", "Runs the steps from top to bottom."], delay: ["Wait"], poe2_xp: ["Path of Exile 2: read XP bar", "Reads the XP bar once per press."],
+  multi: ["Several steps", "Runs the steps from top to bottom."], delay: ["Wait"], poe2_xp: ["Path of Exile 2: read XP bar", "Reads the XP bar once per press."], poe2_char: ["Path of Exile 2: select your character", "Opens a screen with your characters. Press the one you're playing, or press and hold one to take it off the list."],
   clock: ["Clock"], date: ["Date"], cpu: ["CPU use"], ram: ["Memory use"], foreground: ["App in front"], auto: ["Screen switching on / off"], play_pause: ["Play / pause"], volume_button: ["Volume up / down"],
   weather: ["Weather"], forecast: ["Forecast for one day"], ha_select: ["Home Assistant state"], ha_sensor: ["Home Assistant sensor"], ha_state: ["Home Assistant value"], fastrecord: ["FastRecord status"], poe2: ["Path of Exile 2 info"]};
 const FIELDS = {"hotkey.keys": "Keys, like ctrl+shift+m", "hotkey.hold_ms": "Hold for (milliseconds)", "hotkey.app": "Only while this app is in front (optional)", "text.text": "Text", "launch.path": "App, file or folder", "launch.args": "Launch options (optional)",

@@ -23,6 +23,37 @@ DEMO = bool(os.environ.get("M18DECK_DEMO"))  # try the app without touching the 
 STATE_FILE = paths.DATA / "state.json"
 
 
+def split_name(name: str) -> str:
+    """Long names go on two or three lines, broken at a capital or _ when there is one near the middle."""
+    lines = 1 if len(name) <= 8 else 2 if len(name) <= 16 else 3
+    out = []
+    while lines > 1:
+        want = -(-len(name) // lines)
+        cuts = [i for i in range(1, len(name)) if name[i - 1] == "_" or name[i].isupper() and not name[i - 1].isupper()]
+        cut = min((i for i in cuts if abs(i - want) <= 2), key=lambda i: abs(i - want), default=want)
+        out.append(name[:cut])
+        name, lines = name[cut:], lines - 1
+    return "\n".join([*out, name])
+
+
+def char_keys(s) -> dict:
+    """SELECT / YOUR / CHAR along the top, then one button per character, centered in the two rows below."""
+    big = {"bg": "#000000", "fg": "#ffffff", "label_pos": "middle"}
+    keys = {f"r0c{i + 1}": {**big, "label": t, "font_size": 15} for i, t in enumerate(("SELECT", "YOUR", "CHAR"))}
+    items = []
+    for c in s.options()[:9]:
+        color = "#4ade80" if c.name == s.character else "#38bdf8" if c.name in s.likely else "#94a3b8"
+        items.append({**big, "label": split_name(c.name), "top_label": f"Lv {c.level}" if c.level else "", "top_color": color,
+                      "font_size": 13 if len(c.name) <= 16 else 11, "action": {"type": "poe2_char", "name": c.name},
+                      "hold_action": {"type": "poe2_char", "name": c.name, "remove": True}})
+    items.append({**big, "label": "Not\nlisted", "fg": "#94a3b8", "font_size": 13, "action": {"type": "poe2_char", "name": ""}})
+    top = len(items) if len(items) <= 3 else (len(items) + 1) // 2
+    for row, part in ((1, items[:top]), (2, items[top:])):
+        cols = {0: (), 1: (2,), 2: (1, 3), 3: (1, 2, 3), 4: (0, 1, 3, 4), 5: range(5)}[len(part)]
+        keys |= {f"r{row}c{c}": k for c, k in zip(cols, part)}
+    return keys
+
+
 class Engine:
     def __init__(self):
         plugins.load()
@@ -60,6 +91,7 @@ class Engine:
         self._game_exes: dict[str, set[str]] = {}  # game id -> its exes, learned when they get focus
         self._pick_until = 0.0  # while in the future, a key press selects that key in the editor
         self.picked = {"seq": 0, "pos": None}
+        self._char_menu = False  # the PoE2 character screen, opened by hand
         self._procs: set[str] = set()
         self._procs_t = 0.0
         led = s.get("led", {})
@@ -161,6 +193,7 @@ class Engine:
 
     def _go(self, mutate):
         with self.lock:
+            self._char_menu = False
             mutate()
             self.draw()
         self._save_state()
@@ -331,6 +364,35 @@ class Engine:
                 out[pos] = {**defaults, **k} if defaults else k
         return out
 
+    # ---------------- PoE2 character screen ----------------
+    def _tracks_char(self, key: dict | None) -> bool:
+        w = (key or {}).get("widget") or {}
+        return w.get("type") == "poe2" and w.get("show") in ("level", "deaths")
+
+    def visible_keys(self) -> dict:
+        """The current screen's buttons, or the PoE2 "select your char" ones while the deck can't tell
+        who is playing. That screen covers the PoE2 screen, so answering it goes straight back."""
+        keys = self.scene_keys(self.current)
+        if not any(self._tracks_char(k) for k in keys.values()):
+            return keys
+        s = self.poe2.log_state()  # also keeps the log being read while the screen is covered
+        if s is None:
+            return keys
+        ask = s.asking and any(p.startswith("pathofexile") for p in self.running_exes())
+        return char_keys(s) if ask or self._char_menu else keys
+
+    def show_char_menu(self):
+        with self.lock:
+            self._char_menu = True
+            self.draw()
+
+    def answer_char(self, name: str, mine: bool):
+        self.poe2.answer(name, mine)
+        with self.lock:
+            if mine:
+                self._char_menu = False
+            self.draw()
+
     def render_pos(self, key: dict | None, pressed=False, size=render.SIZE):
         label = icon = bg = None
         if key and key.get("widget"):
@@ -362,7 +424,7 @@ class Engine:
         with self.lock:
             if self.current not in self.store.scenes and self.stack:
                 self.stack.clear()
-            keys = self.scene_keys(self.current)
+            keys = self.visible_keys()
             self._apply_led()
             for pos in POSITIONS:
                 img = self.render_pos(keys.get(pos))
@@ -374,8 +436,9 @@ class Engine:
         self._widget_force.set()
 
     def preview_png(self, sid: str | None = None) -> bytes:
+        now = sid is None  # exactly what the deck shows
         sid = sid or self.current
-        if sid == self.current and len(self._shown) == len(POSITIONS):
+        if (now or sid == self.current and self.visible_keys() == self.scene_keys(sid)) and len(self._shown) == len(POSITIONS):
             imgs = dict(self._shown)
         else:
             keys = self.scene_keys(sid)
@@ -397,8 +460,9 @@ class Engine:
         if btn.startswith("aux:"):
             d = self._aux_def(btn[4:])
             return d.get("press"), d.get("hold")
-        k = self.scene_keys(self.current).get(btn) or {}
-        return k.get("action"), k.get("hold_action")
+        k = self.visible_keys().get(btn) or {}
+        hold = k.get("hold_action") or ({"type": "poe2_char"} if self._tracks_char(k) else None)
+        return k.get("action"), hold
 
     def press(self, btn: str, hold=False):
         """Simulate a press (API)."""
@@ -417,7 +481,7 @@ class Engine:
             self._down[btn] = time.time()
             self._held_fired.discard(btn)
             if fb:
-                key = self.scene_keys(self.current).get(btn)
+                key = self.visible_keys().get(btn)
                 if key:
                     self.device.set_key_jpeg(btn, render.to_jpeg(self.render_pos(key, pressed=True)))
             if not hold:

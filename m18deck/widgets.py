@@ -159,9 +159,9 @@ def _poe2_value(show: str, engine) -> tuple:
         return out("…", show.title())
     if show == "level":
         failed = time.time() < engine.poe2.xp_failed_until
-        return str(s.level or "—"), None, None, "No XP bar" if failed else "Level", None, engine.poe2.xp()
+        return str(s.level or ("?" if s.asking else "—")), None, None, "No XP bar" if failed else "Level", None, engine.poe2.xp()
     if show == "deaths":
-        return out(str(s.deaths), "Deaths")
+        return out(str(s.deaths) if s.character else "?" if s.asking else "—", "Deaths")
     playing = any(p.startswith("pathofexile") for p in engine.running_exes())
     if show == "time":
         secs = max(0, int(time.time() - s.entered))

@@ -30,6 +30,7 @@ ACTION_SCHEMA: dict[str, dict] = {
                           "hold_ms": ("int", "keep keys down this long (for games' hold-to-activate binds)"),
                           "app": ("str", "optional exe prefix: only send while that app is focused")}},
     "poe2_xp": {"desc": "Path of Exile 2: read the XP bar once and show it as the Level button's border.", "params": {}},
+    "poe2_char": {"desc": "Path of Exile 2: open the screen where you select your character.", "params": {}},
     "text": {"desc": "Type text.", "params": {"text": ("str", "Text to type; \\n = Enter")}},
     "launch": {"desc": "Launch an app/file/shortcut. With focus_if_running, switches to it if already open.",
                "params": {"path": ("str", "exe, .lnk, file or folder"),
@@ -137,6 +138,11 @@ def _dispatch(t: str, a: dict, engine: "Engine"):
             from . import poe2_xp
             engine.poe2.set_xp(poe2_xp.read_window())
             engine.refresh_widgets()
+    elif t == "poe2_char":
+        if "name" in a:
+            engine.answer_char(a["name"] or "", not a.get("remove"))
+        else:
+            engine.show_char_menu()
     elif t == "text":
         winsys.type_text(a.get("text", ""))
     elif t == "launch":
