@@ -159,14 +159,14 @@ def _poe2_value(show: str, engine) -> tuple:
         return out("…", show.title())
     if show == "level":
         failed = time.time() < engine.poe2.xp_failed_until
-        return str(s.level or ("?" if s.asking else "—")), None, None, "No XP bar" if failed else "Level", None, engine.poe2.xp()
+        return str(s.level or "—"), None, None, "No XP bar" if failed else "Level", None, engine.poe2.xp()
     if show == "deaths":
-        return out(str(s.deaths) if s.character else "?" if s.asking else "—", "Deaths")
+        return out(str(s.deaths) if s.character else "—", "Deaths")
     playing = any(p.startswith("pathofexile") for p in engine.running_exes())
     if show == "time":
         secs = max(0, int(time.time() - s.entered))
         h, m = secs // 3600, secs // 60 % 60
-        return out("—" if not playing else f"{h}:{m:02d}h" if h else f"{m}:{secs % 60:02d}", "In zone")
+        return out("—" if not playing or not s.entered else f"{h}:{m:02d}h" if h else f"{m}:{secs % 60:02d}", "In zone")
     return out(s.zone, f"Area lv {s.zone_level}") if playing and s.zone else out("—", "Zone")
 
 

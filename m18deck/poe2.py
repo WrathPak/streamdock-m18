@@ -29,6 +29,7 @@ NAME_RE = re.compile(STAMP + r"\[SCENE\] Set Source \[(.+)\]\s*$")
 LEVEL_RE = re.compile(STAMP + r": (\S+) \(([^)]+)\) is now level (\d+)\s*$")
 SLAIN_RE = re.compile(STAMP + r": (\S+) has been slain\.\s*$")
 LOGIN_RE = re.compile(STAMP + r"Async connecting to \S+\.login\.pathofexile2?\.com:\d+\s*$")
+OUT_RE = re.compile(r"\S+ \S+ (?:\*+ LOG FILE OPENING \*+|.*\] Closing game gracefully)\s*$")
 VISITOR_RE = re.compile(STAMP + r": (\S+) has (?:joined|left) the area\.?\s*$")
 NOT_A_ZONE = re.compile(r"\(null\)|\(unknown\)|Act \d+$")  # "Act 2" = the world map was opened
 
@@ -135,8 +136,15 @@ class LogState:
             self.asking = bool(self.chars)
             self._expect_new = not self.chars
 
+    def _left_world(self):
+        """Game started, closed or at character select: nobody is playing and there is no zone, so
+        nothing from last time may show."""
+        self.character, self.asking = "", False
+        self.zone, self.zone_level, self.entered, self._need_name = "", 0, 0.0, False
+
     def _logged_in(self, when: str):
-        self.login, self.character, self.asking = when, "", False
+        self._left_world()
+        self.login = when
         self.likely, self.others, self._area = [], {}, None
         self._areas = {c.name: c.area for c in self.chars.values()}
         self._first_area, self._expect_new = True, False
@@ -187,6 +195,8 @@ class LogState:
                 self.chars[m[2]].deaths += 1
             else:
                 self._stray_deaths[m[2]] = self._stray_deaths.get(m[2], 0) + 1
+        elif OUT_RE.match(line):
+            self._left_world()
         elif m := VISITOR_RE.match(line):
             self._visitors.add(m[2])
 

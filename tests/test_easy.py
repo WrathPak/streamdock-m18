@@ -119,6 +119,31 @@ class Poe2Character(unittest.TestCase):
         self.feed("up Bob 9")
         self.assertNotIn("Bob", [c.name for c in self.s.options()])
 
+    def test_blank_until_in_a_zone_and_sure_who(self):
+        from m18deck.widgets import widget_value
+        def shown():
+            with mock.patch.object(engine.poe2, "log_state", lambda: self.s), \
+                    mock.patch.object(engine, "running_exes", lambda: {"pathofexilesteam.exe"}):
+                return [widget_value({"type": "poe2", "show": x}, engine)[0] for x in ("zone", "time", "level", "deaths")]
+        self.two()
+        self.assertNotIn("—", shown())
+        for line in ("2026/01/02 10:00:00 ***** LOG FILE OPENING *****",
+                     "2026/01/02 10:00:00 123 abc [INFO Client 1] Closing game gracefully"):
+            self.feed("area G1_town 15")
+            self.s.feed(line)
+            self.assertEqual(shown(), ["—"] * 4)
+            self.feed("login", "area G1_town 15")
+            self.assertEqual(self.s.character, "Bob")
+        self.feed("login")
+        self.assertEqual(shown(), ["—"] * 4)
+        self.feed("area G1_town 15")
+        self.assertNotIn("—", shown())
+        self.feed("login", "area G9_9 60")  # in a zone, but not sure who
+        self.assertTrue(self.s.asking)
+        self.assertEqual(shown()[2:], ["—", "—"])
+        self.s.pick("Ann")
+        self.assertNotIn("—", shown())
+
     def test_deck_asks_and_goes_back(self):
         self.two()
         self.feed("login", "area G9_9 60")
