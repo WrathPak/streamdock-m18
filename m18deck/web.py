@@ -16,7 +16,7 @@ from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import easy_api, paths, render, steam, winsys
+from . import easy_api, paths, render, steam, updates, winsys
 from .actions import ACTION_SCHEMA
 from .engine import Engine
 from .store import POSITIONS
@@ -45,7 +45,7 @@ SCENE_FIELDS = {
 
 
 def create_app(engine: Engine) -> FastAPI:
-    app = FastAPI(title="M18 Deck", version="1.0",
+    app = FastAPI(title="M18 Deck", version=updates.VERSION,
                   description="Control and design scenes for the Mirabox M18. See /api/schema for the scene format.")
     store = engine.store
 

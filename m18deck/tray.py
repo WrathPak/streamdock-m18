@@ -6,7 +6,7 @@ import webbrowser
 import pystray
 from PIL import Image, ImageDraw
 
-from . import desktop
+from . import desktop, updates
 from .engine import Engine
 
 
@@ -29,6 +29,9 @@ def run_tray(engine: Engine, url: str, on_quit):
             desktop.open_editor(url)
         else:
             webbrowser.open(url)
+
+    def get_update():
+        webbrowser.open(updates.PAGE)
 
     def status_text(_):
         s = engine.state()
@@ -60,6 +63,8 @@ def run_tray(engine: Engine, url: str, on_quit):
 
     menu = pystray.Menu(
         pystray.MenuItem(status_text, None, enabled=False),
+        pystray.MenuItem(lambda _: f"Get version {engine.updates.available}", get_update,
+                         visible=lambda _: bool(engine.updates.available)),
         pystray.MenuItem("Open editor", open_editor, default=True),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem("Show screen", pystray.Menu(lambda: base_items())),
@@ -75,13 +80,20 @@ def run_tray(engine: Engine, url: str, on_quit):
     last = [None]
 
     def update():
-        key = (engine.device.connected, engine.auto_switch, engine.current)
+        key = (engine.device.connected, engine.auto_switch, engine.current, engine.updates.available)
         if key != last[0]:
             last[0] = key
             icon.icon = _icon(engine.device.connected, engine.auto_switch)
             icon.title = f"M18 Deck: {status_text(None)}"
             try:
                 icon.update_menu()
+            except Exception:
+                pass
+        new = engine.updates.available
+        if new and new != engine.store.settings.get("update_told"):  # one Windows notification per version
+            try:
+                icon.notify(f"Version {new} is out. Right-click this icon to get it.", "M18 Deck")
+                engine.store.update_settings({"update_told": new})
             except Exception:
                 pass
 

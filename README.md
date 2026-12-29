@@ -71,6 +71,7 @@ pythonw run.pyw
 - only tested on the M18 with USB id `5548:1000`. if yours never connects, open an issue with your id
 - I've only tested game detection with Steam. Epic, GOG and Xbox should work, open an issue if not
 - weather comes from Open-Meteo and PoE2 prices from poe.ninja, so those buttons need internet
+- it looks on GitHub for a new version twice a day and tells you if there is one. You can turn that off in settings
 
 Not affiliated with Mirabox. USB protocol notes from [bidoofgoo/streamdock-m18](https://github.com/bidoofgoo/streamdock-m18).
 

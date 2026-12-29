@@ -1033,8 +1033,11 @@ const settingsDialog = guard(async () => {
     h("h3", null, "Deck"),
     set("Home screen", "Where the middle round button goes", h("select", {"aria-label": "Home screen", onchange: guard(e => setHome(e.target.value))}, scenes.map(s => h("option", {value: s.id, selected: s.id === info.home}, s.name)))),
     set("Switch screens for games and apps", "Shows a linked screen while its game or app is in front", check(state.auto_switch, async v => { await api("/auto/" + v, undefined, "POST"); state.auto_switch = v; deckLayout(); })),
+    set("Go back to the game", "If you open Home or another screen while a game or linked app is in front, the deck goes back to its screen when you stop pressing buttons", h("select", {onchange: guard(e => patch({app_return_s: +e.target.value}))}, [...new Set([0, 10, 20, 30, 60, 120, 300, settings.app_return_s ?? 20])].sort((a, b) => a - b).map(v => h("option", {value: v, selected: v === (settings.app_return_s ?? 20)}, !v ? "Never" : v < 60 ? `After ${v} sec` : `After ${v / 60} min`)))),
     set("Dim the deck when unused", null, h("select", {onchange: guard(e => patch({idle: {after_min: +e.target.value}}))}, [[0, "Never"], [10, "After 10 min"], [30, "After 30 min"], [60, "After 1 hour"]].map(([v, t]) => h("option", {value: v, selected: v === settings.idle?.after_min}, t)))),
     info.autostart !== null && set("Start with Windows", null, check(info.autostart, v => api("/easy/autostart/" + v, undefined, "POST"))),
+    set("Check for new versions", "Looks on GitHub twice a day and tells you when there's one", check(info.check_updates, v => patch({check_updates: v}))),
+    set("Version " + info.version, info.update ? `Version ${info.update} is out` : null, h("button", {onclick: info.update ? getUpdate : guard(async e => { e.target.disabled = true; try { info = await api("/easy/check-update", undefined, "POST"); } finally { e.target.disabled = false; } if (info.update) settingsDialog(); else toast("You have the newest version"); })}, info.update ? "Get it" : "Check now")),
     h("h3", null, "Backups"), backupBox(),
     ...(info.plugins.length ? [h("h3", null, "Add-ons"), ...info.plugins.map(p => h("p", {class: p.ok ? "" : "dim"}, p.file + (p.ok ? "" : ": " + p.error)))] : []),
     h("p", {style: "margin-top:16px;display:flex;gap:18px"}, info.addons && h("button", {class: "link small", onclick: guard(async () => { const l = await api("/easy/plugins/reload", undefined, "POST"); lib = await api("/easy/library"); panel(); await settingsDialog(); toast(l.length ? `${l.filter(p => p.ok).length} of ${l.length} add-ons loaded` : "No add-ons in the plugins folder"); })}, "Reload add-ons"), h("a", {href: "/advanced", class: "dim small"}, "Advanced editor")),
@@ -1087,11 +1090,13 @@ function status() {
   const ok = state.connected, st = $("#status");
   st.className = ok ? "ok" : ""; st.textContent = ok ? "Deck connected" : state.demo ? "Demo" : "Deck not connected";
   $("#pickrow").hidden = !ok;
-  if (ok || state.demo) return banner();
+  if (ok || state.demo) return state.update && localStorage.skipUpdate !== state.update
+    ? banner(`Version ${state.update} is out. Your screens stay when you update.`, "Get it", getUpdate, () => { localStorage.skipUpdate = state.update; banner(); }) : banner();
   if (info.vendor_running) return banner("The StreamDock app is using your deck. Close it now, then uninstall it so it can't start again.", "Close StreamDock", guard(async () => { await api("/easy/close-vendor", undefined, "POST"); }));
   banner("Plug in your M18. You can still edit your screens.");
 }
-function banner(text, label, fn) { const b = $("#banner"); b.hidden = !text; if (text && b.dataset.t !== text) { b.dataset.t = text; b.replaceChildren(h("span", null, text), label ? h("button", {onclick: fn}, label) : ""); } if (!text) b.dataset.t = ""; }
+const getUpdate = () => window.open(info.update_page, "_blank", "noopener");
+function banner(text, label, fn, hide) { const b = $("#banner"); b.hidden = !text; if (text && b.dataset.t !== text) { b.dataset.t = text; b.replaceChildren(h("span", null, text), label ? h("button", {onclick: fn}, label) : "", hide ? h("button", {onclick: hide}, "Not now") : ""); } if (!text) b.dataset.t = ""; }
 
 // ---------- wiring ----------
 $("#add").onclick = addDialog;

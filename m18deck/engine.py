@@ -16,6 +16,7 @@ from .device import M18Device
 from .ha import HA
 from .poe2 import Poe2
 from .store import POSITIONS, Store
+from .updates import Updates
 from .weather import Weather
 
 log = logging.getLogger("m18.engine")
@@ -76,6 +77,7 @@ class Engine:
         self.listeners: list = []
         self._down: dict[str, float] = {}
         self._last_input = time.time()
+        self._moved = 0.0  # when the screen was last changed, by a button, the editor or the tray
         self._dimmed = False
         self._held_fired: set[str] = set()
         self._cache: OrderedDict[str, object] = OrderedDict()
@@ -88,6 +90,7 @@ class Engine:
         self.ha._on_update.append(self.refresh_widgets)
         self.poe2 = Poe2(lambda: self.store.settings)
         self.weather = Weather(lambda: self.store.settings, self.refresh_widgets)
+        self.updates = Updates(lambda: self.store.settings, self._changed)
         self._game_exes: dict[str, set[str]] = {}  # game id -> its exes, learned when they get focus
         self._pick_until = 0.0  # while in the future, a key press selects that key in the editor
         self.picked = {"seq": 0, "pos": None}
@@ -104,6 +107,7 @@ class Engine:
         games.cached()  # warm up the list
         threading.Thread(target=self._action_worker, name="m18-actions", daemon=True).start()
         threading.Thread(target=self._tick, name="m18-tick", daemon=True).start()
+        self.updates.start(self._stop)
         if not DEMO:
             self.device.start()
 
@@ -194,6 +198,7 @@ class Engine:
     def _go(self, mutate):
         with self.lock:
             self._char_menu = False
+            self._moved = time.time()
             mutate()
             self.draw()
         self._save_state()
@@ -352,6 +357,19 @@ class Engine:
             self._dimmed = True
             self.device.set_brightness(dim)
             log.info("idle: dimmed to %s%% after %s min", dim, idle.get("after_min"))
+
+    def _return_check(self, now: float):
+        """settings.app_return_s: Home (or any other screen) was opened over the focused game's screen
+        and nothing has been pressed for that long, so go back. The game's own second page stays."""
+        after = float(self.store.settings.get("app_return_s") or 0)
+        if (not after or not (self.auto_switch and self.app_scene and self.manual) or self._down
+                or now - max(self._last_input, self._moved) < after):
+            return
+
+        def m():
+            self.manual = False
+            self.stack.clear()
+        self._go(m)
 
     # ---------------- rendering ----------------
     def scene_keys(self, sid: str) -> dict:
@@ -537,6 +555,7 @@ class Engine:
                 self._check_foreground()
                 now = time.time()
                 self._idle_check(now)
+                self._return_check(now)
                 if now - last_widget >= 1.0 or self._widget_force.is_set():
                     self._widget_force.clear()
                     last_widget = now
@@ -611,5 +630,6 @@ class Engine:
             "home_scene": self.store.settings.get("home_scene"),
             "store_errors": self.store.errors,
             "picked": self.picked,
+            "update": self.updates.available,
             "messages": self.messages[-10:],
         }

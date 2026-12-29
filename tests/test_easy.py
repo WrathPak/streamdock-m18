@@ -179,6 +179,73 @@ class Poe2Character(unittest.TestCase):
                 self.assertEqual(cols, sorted(4 - c for c in cols))
 
 
+class UpdateNotice(unittest.TestCase):
+    def setUp(self):
+        engine.store.update_settings({"check_updates": True})
+        self.addCleanup(setattr, engine.updates, "found", "")
+
+    def check(self, tag):
+        reply = mock.MagicMock()
+        reply.__enter__.return_value.read.return_value = json.dumps({"tag_name": tag, "html_url": "https://bad.example"}).encode()
+        with mock.patch("urllib.request.urlopen", return_value=reply):
+            return api.post("/api/easy/check-update")
+
+    def test_only_newer_versions(self):
+        with mock.patch("m18deck.updates.VERSION", "1.9.0"):
+            for tag, want in (("v1.10.0", "1.10.0"), ("v2.0", "2.0.0"), ("v1.9.0", ""), ("v1.8.9", "")):
+                self.assertEqual(self.check(tag).json()["update"], want, tag)
+                self.assertEqual(engine.state()["update"], want)
+            self.check("v3.0.0")
+            engine.store.update_settings({"check_updates": False})
+            self.assertEqual(engine.state()["update"], "")
+
+    def test_page_is_fixed_and_errors_are_plain(self):
+        self.assertEqual(self.check("v99.0.0").json()["update_page"], "https://github.com/WrathPak/streamdock-m18/releases/latest")
+        self.assertEqual(self.check("<script>").status_code, 502)
+        with mock.patch("urllib.request.urlopen", side_effect=OSError("no internet")):
+            r = api.post("/api/easy/check-update")
+        self.assertEqual((r.status_code, r.json()["detail"]), (502, "Couldn't reach GitHub. Try again later."))
+
+
+class ReturnToGame(unittest.TestCase):
+    def setUp(self):
+        starter.add(engine.store, "path-of-exile-2")
+        engine.store.update_settings({"app_return_s": 20})
+        engine.app_scene, engine.auto_switch, engine.manual, engine.stack, engine._down = "path-of-exile-2", True, False, [], {}
+        self.addCleanup(lambda: (setattr(engine, "app_scene", None), engine.home()))
+
+    def after(self, s):
+        engine._return_check(max(engine._last_input, engine._moved) + s)
+        return engine.current
+
+    def test_goes_back_after_a_while(self):
+        engine.home()
+        self.assertEqual(engine.current, "home")
+        self.assertEqual(self.after(19), "home")
+        engine._last_input = time.time() + 100  # another press starts the wait again
+        self.assertEqual(self.after(19), "home")
+        self.assertEqual(self.after(21), "path-of-exile-2")
+        engine._last_input = 0
+
+    def test_from_a_screen_opened_on_home(self):
+        engine.home()
+        engine.push_scene("forecast")
+        self.assertEqual(self.after(21), "path-of-exile-2")
+
+    def test_stays_when_it_should(self):
+        engine.push_scene("forecast")  # opened from the game's own screen: like its second page
+        self.assertEqual(self.after(999), "forecast")
+        engine.home()
+        engine._down = {"r0c0": 1.0}  # a button is being held
+        self.assertEqual(self.after(999), "home")
+        engine._down = {}
+        engine.store.update_settings({"app_return_s": 0})
+        self.assertEqual(self.after(999), "home")
+        engine.store.update_settings({"app_return_s": 20})
+        engine.app_scene = None  # no game in front
+        self.assertEqual(self.after(999), "home")
+
+
 class NothingPersonal(unittest.TestCase):
     def test_shipped_files(self):
         """Nothing that ships may hold a private address, path or token."""

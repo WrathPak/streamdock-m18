@@ -14,7 +14,7 @@ from fastapi import APIRouter, Body, HTTPException
 from fastapi.responses import Response
 from PIL import Image
 
-from . import apps, backup, desktop, games, ha_library, library, mykeys, paths, plugins, render, share, starter, weather, winsys
+from . import apps, backup, desktop, games, ha_library, library, mykeys, paths, plugins, render, share, starter, updates, weather, winsys
 from .actions import ACTION_SCHEMA
 from .engine import Engine
 from .store import POSITIONS
@@ -104,7 +104,17 @@ def router(engine: Engine) -> APIRouter:
         s = store.settings
         return {"welcomed": bool(s.get("welcomed")), "autostart": desktop.autostart(),
                 "vendor_running": desktop.vendor_running(), "weather": s.get("weather"), "idle": s.get("idle"),
-                "home": s.get("home_scene"), "ha": engine.ha.configured, "plugins": plugins.status(), "addons": plugins.DIR.is_dir()}
+                "home": s.get("home_scene"), "ha": engine.ha.configured, "plugins": plugins.status(), "addons": plugins.DIR.is_dir(),
+                "version": updates.VERSION, "update": engine.updates.available, "update_page": updates.PAGE,
+                "check_updates": s.get("check_updates", True)}
+
+    @r.post("/check-update")
+    def check_update():
+        try:
+            engine.updates.check()
+        except Exception:
+            raise HTTPException(502, "Couldn't reach GitHub. Try again later.") from None
+        return status()
 
     @r.post("/autostart/{on}")
     def set_autostart(on: bool):

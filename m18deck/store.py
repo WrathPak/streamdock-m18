@@ -44,6 +44,8 @@ DEFAULT_SETTINGS = {
     },
     "hold_ms": 500,
     "idle": {"after_min": 30, "brightness": 50},  # dim screens after this long with no presses (0 = never)
+    "app_return_s": 20,  # back to the game's (or app's) screen after this long with no presses (0 = never)
+    "check_updates": True,  # look on GitHub for a newer version and show a notice
     "press_feedback": True,
 }
 
