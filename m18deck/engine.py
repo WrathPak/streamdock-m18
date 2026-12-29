@@ -11,7 +11,7 @@ from collections import OrderedDict
 
 import psutil
 
-from . import actions, games, paths, plugins, render, winsys, widgets
+from . import actions, games, paths, plugins, render, rules, winsys, widgets
 from .device import M18Device
 from .ha import HA
 from .poe2 import Poe2
@@ -427,6 +427,10 @@ class Engine:
         k = key
         if key and (icon or bg):
             k = {**key, **({"icon": icon} if icon else {}), **({"bg": bg} if bg else {})}
+        rule = rules.active(k, self) if k else None
+        if rule:
+            k = rules.restyle(k, rule)
+            label = rule.get("label") or label
         ck = json.dumps([k, label, pressed, size], sort_keys=True, ensure_ascii=False)
         img = self._cache.get(ck)
         if img is None:
@@ -560,7 +564,7 @@ class Engine:
                     self._widget_force.clear()
                     last_widget = now
                     keys = self.scene_keys(self.current)
-                    if any(k.get("widget") for k in keys.values()):
+                    if any(k.get("widget") or k.get("when") for k in keys.values()):
                         self.draw()
             except Exception:
                 log.exception("tick")

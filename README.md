@@ -24,6 +24,7 @@ First run makes you a home screen, your apps and your installed games, most play
 - screens switch when you open a game and switch back when you leave. finds games from Steam, Epic, GOG and Xbox on any drive
 - more than 15 buttons? add a second page
 - live buttons: clock, weather, volume, mic mute, what's playing, cpu, ram
+- any button can change color when something happens: a new version is out, an app is open, you're muted, a certain time and more
 - press and hold can do something different than press
 - light strip color and brightness, per screen if you want
 - ready made screens for Star Citizen, Path of Exile 2 and REAPER

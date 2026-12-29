@@ -389,6 +389,8 @@ def render_key(key: Optional[dict], text_override: Optional[str] = None, pressed
         draw.multiline_text(xy, label, font=f, anchor=anchor, fill=fg, align="center", spacing=SS,
                             stroke_width=stroke, stroke_fill="#000000")
 
+    if key.get("border"):
+        draw.rectangle((0, 0, big - 1, big - 1), outline=_color(key["border"], DEFAULT_FG), width=5 * SS)
     if key.get("progress") is not None:
         _progress_border(draw, big, float(key["progress"]), "#4ade80")
 

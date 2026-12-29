@@ -14,7 +14,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from . import paths, plugins
+from . import paths, plugins, rules
 from .store import ID_RE, POSITIONS, Store
 
 BLOCKED = {"shell", "http", "ha_service", "thermostat"}
@@ -56,6 +56,9 @@ def _clean(scene: dict) -> tuple[dict, int]:
     if aux:
         s["aux"] = aux
     keys = {p: k for p, k in (s.get("keys") or {}).items() if p in POSITIONS and isinstance(k, dict) and _ok(k)}
+    for k in keys.values():
+        if "when" in k:
+            k["when"] = rules.clean(k["when"])
     dropped = len(s.get("keys") or {}) - len(keys)
     s["keys"] = keys
     return s, dropped

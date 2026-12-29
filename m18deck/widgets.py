@@ -63,6 +63,14 @@ def _num(v) -> str:
         return "?"
 
 psutil.cpu_percent(None)  # prime
+_CPU = [0.0, 0.0]  # when it was read, percent
+
+
+def cpu_percent() -> float:
+    """One reading a second, shared: psutil measures since the last call, so close calls give nonsense."""
+    if time.time() - _CPU[0] > 0.8:
+        _CPU[:] = time.time(), psutil.cpu_percent(None)
+    return _CPU[1]
 
 
 _TH = {"mtime": 0, "data": {}}
@@ -224,7 +232,7 @@ def widget_value(w: dict, engine) -> tuple:
         if t == "poe2":
             return _poe2_value(w.get("show") or "zone", engine)
         if t == "cpu":
-            return f"CPU {psutil.cpu_percent(None):.0f}%", None
+            return f"CPU {cpu_percent():.0f}%", None
         if t == "ram":
             return f"RAM {psutil.virtual_memory().percent:.0f}%", None
         if t == "foreground":

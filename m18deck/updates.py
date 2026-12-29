@@ -15,7 +15,7 @@ import urllib.request
 
 log = logging.getLogger("m18.updates")
 
-VERSION = "1.2.0"  # raise this with every release; the GitHub tag is the same with a v in front
+VERSION = "1.3.0"  # raise this with every release; the GitHub tag is the same with a v in front
 REPO = "WrathPak/streamdock-m18"
 PAGE = f"https://github.com/{REPO}/releases/latest"
 FIRST_S, EVERY_S, RETRY_S = 20, 12 * 3600, 3600

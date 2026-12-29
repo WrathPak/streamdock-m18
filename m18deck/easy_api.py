@@ -14,7 +14,7 @@ from fastapi import APIRouter, Body, HTTPException
 from fastapi.responses import Response
 from PIL import Image
 
-from . import apps, backup, desktop, games, ha_library, library, mykeys, paths, plugins, render, share, starter, updates, weather, winsys
+from . import apps, backup, desktop, games, ha_library, library, mykeys, paths, plugins, render, rules, share, starter, updates, weather, winsys
 from .actions import ACTION_SCHEMA
 from .engine import Engine
 from .store import POSITIONS
@@ -175,7 +175,8 @@ def router(engine: Engine) -> APIRouter:
     def lib():
         return {"sections": library.basics(), "icons": [{"code": c, "words": w} for c, w in library.ICONS],
                 "colors": render.ACCENTS, "actions": _spec(ACTION_SCHEMA), "widgets": _spec(WIDGET_SCHEMA),
-                "addons": plugins.keys()}
+                "addons": plugins.keys(),
+                "rules": [{"type": t, "name": n, "params": ps} for t, (n, ps) in rules.RULES.items()]}
 
     @r.post("/plugins/reload")
     def reload_plugins():

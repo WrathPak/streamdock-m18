@@ -16,7 +16,7 @@ from fastapi import Body, FastAPI, HTTPException, Request
 from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 
-from . import easy_api, paths, render, steam, updates, winsys
+from . import easy_api, paths, render, rules, steam, updates, winsys
 from .actions import ACTION_SCHEMA
 from .engine import Engine
 from .store import POSITIONS
@@ -32,6 +32,8 @@ KEY_FIELDS = {
     "action": "Action run on press (see actions).",
     "hold_action": "Optional action run on long-press (then 'action' runs on short release).",
     "widget": "Optional live content {type, ...} that overrides the label (see widgets).",
+    "when": "Optional list of looks used while something is true: [{if: {type, ...}, bg, color, label}]. "
+            "The first true one wins (see rules).",
 }
 SCENE_FIELDS = {
     "name": "Display name.", "description": "What it's for.",
@@ -89,7 +91,9 @@ def create_app(engine: Engine) -> FastAPI:
                     for k, v in d.items()}
         return {"positions": POSITIONS, "aux_buttons": ["left", "middle", "right"],
                 "key_size_px": 64, "scene_fields": SCENE_FIELDS, "key_fields": KEY_FIELDS,
-                "actions": spec(ACTION_SCHEMA), "widgets": spec(WIDGET_SCHEMA)}
+                "actions": spec(ACTION_SCHEMA), "widgets": spec(WIDGET_SCHEMA),
+                "rules": {t: {"desc": n, "params": {p: {"kind": k, "default": d} for p, k, d in ps}}
+                          for t, (n, ps) in rules.RULES.items()}}
 
     @app.post("/api/show/{sid}")
     def show(sid: str):

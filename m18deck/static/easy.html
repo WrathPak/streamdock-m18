@@ -160,6 +160,10 @@ aside h3{font-size:13px;font-weight:600;color:var(--dim);margin:18px 0 8px}
 .does .row>span{flex:1;min-width:0;overflow-wrap:anywhere}
 .does b{font-weight:600;color:var(--dim);display:block;font-size:13px}
 .does button{background:var(--hover);padding:5px 11px}
+.rule{background:var(--raise);border-radius:10px;padding:10px 12px;margin-top:10px;display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.rule label>span{display:block;margin-bottom:3px}
+.rule .sw button{width:26px;height:26px}
+.prev.sm{width:72px;height:72px;border-radius:11px}
 .sw{display:flex;flex-wrap:wrap;gap:8px}
 .sw button{width:30px;height:30px;border-radius:50%;padding:0;box-shadow:inset 0 0 0 1px #fff3}
 .sw button.on{outline:2px solid var(--text);outline-offset:2px}
@@ -700,11 +704,73 @@ function keyPanel() {
     h("button", {id: "set-" + f, onclick: () => { slot = f; view = "library"; panel(); }}, k[f] && k[f].type !== "none" ? "Change" : "Add"));
   return [h("div", {class: "scroll", style: "padding-top:16px"},
     h("div", {class: "row top"}, h("img", {id: "prev", class: "prev", alt: "", src: document.querySelector(`.key[data-p=${sel}] img`)?.src || ""}), h("div", {style: "flex:1"}, nameBox)),
-    h("div", {class: "does"}, doRow("action", "Press", "Nothing"), doRow("hold_action", "Press and hold", "Nothing")),
+    h("div", {class: "does"}, doRow("action", "Press", "Nothing"), doRow("hold_action", "Press and hold", "Nothing"),
+      h("div", {class: "row"}, h("span", null, h("b", null, "Change color"), h("span", null, k.when?.length ? k.when.map(whenText).join(", ") : "Never")),
+        h("button", {id: "addrule", onclick: addRule}, k.when?.length ? "Add another" : "Add"))),
+    ...(k.when || []).map((r, i) => ruleBox(k, r, i)), k.when?.length > 1 && h("p", {class: "dim small", style: "margin-top:8px"}, "If more than one is true, the top one is used."),
     wd && own && h("div", {class: "live"}, h("b", null, "Changes by itself"), liveText(k)),
     jumps.length > 0 && h("div", {class: "jump"}, jumps.map(([s, t]) => h("button", {onclick: () => open(s.id)}, `Go to ${s.name}${t}`, ic("E72A")))),
     options(k, "action"), options(k, "hold_action"), look(k, labelled), more(k)),
     h("div", {class: "foot"}, h("button", {onclick: () => tryIt(sel), disabled: !canTry(a), title: sendsKeys(a) ? "Shortcuts and text can only be tried on the deck" : "Do it now"}, "Try it"), h("button", {onclick: saveMine}, "Save to My buttons"), h("span", {class: "sp"}), h("button", {class: "quiet", onclick: clearKey}, "Delete"))];
+}
+// ---------- change color when something is true ----------
+const ALERTS = [["#15803d", "green"], ["#b45309", "amber"], ["#b91c1c", "red"], ["#1d4ed8", "blue"], ["#7e22ce", "purple"], ["#be185d", "pink"], ["#0f766e", "teal"]];
+const ruleOf = t => lib.rules.find(r => r.type === t);
+const haNames = () => [...new Map((ha || []).flatMap(s => s.items).map(i => [i.key.widget?.entity_id || i.key.action?.entity_id, i.name]).filter(x => x[0]).reverse())].sort((a, b) => a[1].localeCompare(b[1]));
+const clockText = t => { const [h, m] = (t || "0:0").split(":"); return new Date(2000, 0, 1, h, m).toLocaleTimeString([], {hour: "numeric", minute: "2-digit"}); };
+const appName = a => !a ? "an app" : appNames[a] || pc?.apps.find(x => x.words === a)?.name || a.replace(/\.exe$/, "");
+/** The rule in words, like "When Discord is open". */
+function whenText(r) {
+  const c = r.if || {}, n = ruleOf(c.type)?.name;
+  if (!n) return "Not set yet";
+  if (/^app_/.test(c.type)) return "When " + n.replace("An app", appName(c.app)).replace(/^an app/, "an app");
+  const low = n.replace(/^(The|A|An|Music|Something|Memory|It's)\b/, x => x.toLowerCase());
+  if (c.type === "time") return `When ${low} ${clockText(c.from)} and ${clockText(c.to)}`;
+  if (c.type === "ha") return `When ${haNames().find(x => x[0] === c.entity_id)?.[1] || c.entity_id || "something in Home Assistant"} is ${c.op === "is" ? "" : c.op.replace("is ", "") + " "}${c.value}`;
+  return `When ${low}` + (/^temp/.test(c.type) ? ` ${c.value}°` : "value" in c ? ` ${c.value}%` : "");
+}
+const newIf = t => ({type: t, ...Object.fromEntries((ruleOf(t)?.params || []).map(([p, , d]) => [p, d]))});
+/** Start with the likely one: the app this button opens, or a new version for a button that opens this app's page. */
+function addRule() {
+  const a = key().action || {}, exe = pc?.apps.find(x => a.path && x.key.action.path === a.path)?.words || (/[^\\/]+\.exe$/i.exec(a.path || "")?.[0] || "").toLowerCase();
+  const c = /github\.com\/[^/]+\/streamdock-m18/i.test(a.url || "") ? newIf("update") : exe ? {type: "app_open", app: exe} : {type: ""};
+  setKey({when: [...(key().when || []), {if: c, bg: ALERTS[0][0], color: "#ffffff"}]});
+}
+let openApps = [];
+function ruleBox(k, r, i) {
+  const c = r.if || {}, put = (patch, keep) => setKey({when: key().when.map((x, n) => n === i ? Object.fromEntries(Object.entries({...x, ...patch}).filter(([, v]) => v != null && v !== "")) : x)}, keep && "rule" + i, keep);
+  const cond = patch => put({if: {...key().when[i].if, ...patch}}), move = () => { const l = key().when.filter((_, n) => n !== i); setKey({when: l.length ? l : null}); };
+  const img = h("img", {class: "prev sm", alt: "How the button will look"});
+  const draw = async () => { const now = key()?.when?.[i]; if (!now) return;
+    const b = await fetch("/api/render.png", {method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify({...scene.defaults, ...key(), when: [{...now, if: {type: "always"}}]})}).then(x => x.blob()).catch(() => null);
+    if (b) { URL.revokeObjectURL(img.src); img.src = URL.createObjectURL(b); } };
+  draw();
+  const pick = h("select", {"aria-label": "Change when", onchange: e => put({if: newIf(e.target.value)})}, !c.type && h("option", {value: "", selected: true}, "Choose…"),
+    lib.rules.filter(x => x.type !== "ha" || info.ha || c.type === "ha").map(x => h("option", {value: x.type, selected: x.type === c.type}, x.name + (/(above|below|between|than|is)$/.test(x.name) ? "…" : ""))));
+  const field = ([p, kind]) => {
+    const v = c[p] ?? "", num = unit => h("div", {class: "row"}, h("input", {type: "number", style: "width:90px", value: v, "aria-label": unit, onchange: e => e.target.value !== "" && cond({[p]: +e.target.value})}), unit);
+    if (kind === "percent") return num("%");
+    if (kind === "degrees") return num("degrees");
+    if (kind === "time") return h("label", {class: "row"}, p === "from" ? "From" : "To", h("input", {type: "time", value: v, onchange: e => e.target.value && cond({[p]: e.target.value})}));
+    if (kind === "text") return h("input", {value: v, placeholder: "on", "aria-label": "Value", onchange: e => cond({[p]: e.target.value.trim()})});
+    if (kind === "op") return h("select", {"aria-label": "Compare", onchange: e => cond({[p]: e.target.value})}, ["is", "is not", "above", "below"].map(o => h("option", {value: o, selected: o === v}, o)));
+    const box = h("select", {"aria-label": kind === "app" ? "App" : "Home Assistant item", onchange: e => cond({[p]: e.target.value})});
+    const fill = () => { const opt = ([x, n]) => h("option", {value: x, selected: x === v}, n), l = kind === "app" ? (pc?.apps || []).filter(a => /\.exe$/.test(a.words)).map(a => [a.words, a.name]) : haNames(), now = kind === "app" ? openApps.map(a => [a.exe, a.name]) : [];
+      const known = [...l, ...now].some(([x]) => x === v);
+      box.replaceChildren(...[!v && opt(["", "Choose…"]), v && !known && opt([v, kind === "app" ? appName(v) : v]), now.length && h("optgroup", {label: "Open now"}, now.map(opt)),
+        l.length && h("optgroup", {label: kind === "app" ? "Installed" : "Home Assistant"}, l.filter(([x]) => !now.some(([y]) => y === x)).map(opt))].filter(Boolean)); };
+    fill();
+    if (kind === "app" && !openApps.length) api("/easy/open-programs").then(a => { openApps = a; a.forEach(x => appNames[x.exe] = x.name); fill(); }).catch(() => {});
+    return box;
+  };
+  const note = c.type === "update" ? (info.check_updates === false ? "Checking for new versions is off. Turn it on in Settings." : "Checked when the app starts, then twice a day.")
+    : /^temp_/.test(c.type) && !info.weather?.place && !info.ha ? "Choose your city in Settings to use this." : c.type === "app_front" ? "In front means it's the window you're using." : "";
+  return h("div", {class: "rule"}, h("div", {class: "row"}, h("b", {style: "flex:1"}, "Change when"), h("button", {class: "quiet", onclick: move}, "Remove")),
+    pick, ...(ruleOf(c.type)?.params || []).map(field), note && h("p", {class: "dim small"}, note),
+    h("div", {class: "row top"}, img, h("div", {style: "flex:1;min-width:0"},
+      h("h3", {style: "margin-top:0"}, k.image ? "Border color" : "Background"), swatches([...ALERTS.map(([v, n]) => [v, v, n]), [null, "linear-gradient(135deg,#0000 46%,#f87171 46% 54%,#0000 54%)", "no change"]], r.bg || null, v => put({bg: v})),
+      h("h3", null, "Icon and text"), swatches([...accents().map(([, v, n]) => [v, v, n]), [null, "linear-gradient(135deg,#0000 46%,#f87171 46% 54%,#0000 54%)", "no change"]], r.color || null, v => put({color: v})))),
+    h("label", null, h("span", {class: "dim small"}, "Show this text instead (optional)"), h("input", {value: r.label || "", maxlength: 40, placeholder: "Same as usual", oninput: async e => { await put({label: e.target.value}, true); draw(); }})));
 }
 /** While a shortcut still has the plain keyboard icon (or one guessed here), pick one that fits its name. */
 let guessed = null;
@@ -1146,7 +1212,7 @@ guard(async () => {
   mine = await api("/easy/my-keys").catch(e => (toast(e.message), []));
   panel(); status(); loadPc(); loadHa();
   if (!info.welcomed) welcome();
-  setInterval(poll, 1000); setInterval(() => { if (!document.hidden && scene && Object.values(scene.keys).some(k => k.widget)) pictures(); }, 2000);
+  setInterval(poll, 1000); setInterval(() => { if (!document.hidden && scene && Object.values(scene.keys).some(k => k.widget || k.when)) pictures(); }, 2000);
   document.addEventListener("visibilitychange", poll);
 })();
 </script>

@@ -1,7 +1,7 @@
 """Everything the simple editor can put on a key with one click. Each item is a complete key."""
 from __future__ import annotations
 
-from . import apps, games, starter, winsys
+from . import apps, games, starter, updates, winsys
 
 S = "slate"
 
@@ -75,6 +75,10 @@ def basics() -> list[dict]:
         _item("Dimmer deck", "brightness dark", _k("Dimmer", "E708", S, {"type": "brightness", "step": -15})),
         _item("Brighter light strip", "led", _k("Lights +", "EA80", "amber", {"type": "led", "step": 15})),
         _item("Dimmer light strip", "led", _k("Lights −", "EA80", S, {"type": "led", "step": -15})),
+        _item("Update this app", "new version download github m18 deck",
+              _k("Update", "E896", S, {"type": "url", "url": updates.PAGE},
+                 when=[{"if": {"type": "update"}, "bg": "#15803d", "color": "#ffffff", "label": "New version"}]),
+              "Turns green when there's a new version"),
     ]
     return [{"id": "sound", "title": "Sound & music", "items": sound},
             {"id": "live", "title": "Clock, weather & stats", "items": live},

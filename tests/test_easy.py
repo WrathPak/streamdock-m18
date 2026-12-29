@@ -19,7 +19,7 @@ os.environ.update(M18DECK_DATA=TMP, M18DECK_DEMO="1")
 
 from fastapi.testclient import TestClient  # noqa: E402
 
-from m18deck import actions, apps, backup, games, ha_library, mykeys, paths, plugins, share, starter, steam, weather, web  # noqa: E402
+from m18deck import actions, apps, backup, games, ha_library, mykeys, paths, plugins, rules, share, starter, steam, updates, weather, web  # noqa: E402
 from m18deck.engine import Engine  # noqa: E402
 from m18deck.store import Store  # noqa: E402
 
@@ -346,6 +346,58 @@ class LiveKeys(unittest.TestCase):
         body = html.split("function liveText(k)")[1].split("function keyPanel()")[0]
         for t in plugins.BUILTIN_WIDGETS:
             self.assertIn(f'case "{t}":', body)
+
+
+class ChangeWhen(unittest.TestCase):
+    def shown(self, key):
+        im = engine.render_pos(key)
+        return im.getpixel((32, 60)), im.getpixel((1, 32))
+
+    def test_update_button_turns_green_and_back(self):
+        key = {"label": "", "icon": "fluent:E896", "when": [{"if": {"type": "update"}, "bg": "#15803d"}]}
+        self.addCleanup(setattr, engine.updates, "found", "")
+        engine.updates.found = ""
+        self.assertEqual(self.shown(key)[0], (0, 0, 0))
+        engine.updates.found = "999.0.0"
+        self.assertGreater(self.shown(key)[0][1], 100)
+        engine.updates.found = updates.VERSION
+        self.assertEqual(self.shown(key)[0], (0, 0, 0))
+
+    def test_first_true_one_wins_and_pictures_get_a_border(self):
+        on = {"type": "always"}
+        key = {"when": [{"if": {"type": "app_open"}, "bg": "#ff0000"}, {"if": on, "bg": "#00ff00"}, {"if": on, "bg": "#0000ff"}]}
+        self.assertEqual(rules.active(key, engine)["bg"], "#00ff00")
+        self.assertEqual(rules.restyle({"image": "x.png"}, {"bg": "#00ff00"}), {"image": "x.png", "border": "#00ff00"})
+        self.assertGreater(self.shown({"image": "x.png", "when": [{"if": on, "bg": "#00ff00"}]})[1][1], 200)
+
+    def test_conditions(self):
+        def on(**c):
+            return rules.true_now(c, engine)
+        with mock.patch.object(engine, "running_exes", lambda: {"a.exe"}), mock.patch.object(engine, "foreground", "a.exe"), \
+                mock.patch.object(rules.winsys, "get_volume", lambda: (50, True)):
+            self.assertTrue(on(type="app_open", app="A.exe") and on(type="app_closed", app="b.exe") and on(type="app_front", app="a.exe"))
+            self.assertFalse(on(type="app_closed", app="a.exe") or on(type="app_closed", app="") or on(type="app_open", app="b.exe"))
+            self.assertTrue(on(type="muted") and on(type="volume_above", value=49) and on(type="volume_below", value=51))
+            self.assertFalse(on(type="volume_above", value=50))
+        for hour, late, day in ((23, True, False), (3, True, False), (12, False, True)):
+            with mock.patch.object(rules.time, "localtime", lambda h=hour: time.struct_time((2026, 1, 1, h, 0, 0, 0, 1, 0))):
+                self.assertEqual((on(type="time", **{"from": "22:00", "to": "07:00"}), on(type="time", **{"from": "09:00", "to": "17:00"})), (late, day))
+        ha = mock.Mock(configured=True)
+        ha.state = lambda e: {"state": {"a": "on", "t": "71.5", "u": "unavailable"}[e]}
+        with mock.patch.object(engine, "ha", ha):
+            self.assertTrue(on(type="ha", entity_id="a", op="is", value="On") and on(type="ha", entity_id="t", op="above", value="70"))
+            self.assertFalse(on(type="ha", entity_id="a", op="is not", value="on") or on(type="ha", entity_id="u", op="is not", value="on"))
+        for bad in ({}, {"type": "x"}, {"type": "time"}, {"type": "volume_above", "value": "x"}, {"type": []}):
+            self.assertFalse(rules.true_now(bad, engine), bad)
+
+    def test_every_rule_can_be_read(self):
+        for t, (_, ps) in rules.RULES.items():
+            self.assertIn(rules.true_now({"type": t, **{p: d for p, _, d in ps}}, engine), (True, False), t)
+
+    def test_sharing_keeps_only_safe_ones(self):
+        self.assertEqual(rules.clean([{"if": {"type": "ha", "entity_id": "lock.x"}, "bg": "#ffffff"}, {"if": {"type": "x"}}, 3,
+                                      {"if": {"type": "app_open", "app": "a.exe", "x": 1}, "bg": "red\"", "label": "Hi", "y": 2}]),
+                         [{"if": {"type": "app_open", "app": "a.exe"}, "label": "Hi"}])
 
 
 class Colors(unittest.TestCase):
